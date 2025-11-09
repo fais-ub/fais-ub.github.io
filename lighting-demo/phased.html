@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basic Lighting — Ambient, Diffuse, Specular (Three.js)</title>
+  <style>
+    html, body { height: 100%; margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background: #0b1020; color: #e6e9f0; }
+    #app { display: grid; grid-template-columns: 320px 1fr; height: 100%; }
+    #ui { padding: 16px; border-right: 1px solid rgba(255,255,255,.08); background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); }
+    #ui h1 { font-size: 18px; margin: 0 0 8px; letter-spacing:.3px; }
+    #ui p.desc { font-size: 12px; opacity: .8; margin-top: 0; line-height: 1.4; }
+    .card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 12px; margin: 12px 0; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
+    .row label { font-size: 13px; opacity: .9; }
+    input[type="range"] { width: 160px; }
+    .small { font-size: 12px; opacity:.75 }
+    #scene { position: relative; }
+    #legend { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(6px); padding: 8px 10px; border-radius: 10px; font-size: 12px; }
+    .badge { display:inline-block; border-radius: 999px; padding: 2px 8px; margin-right:6px; border:1px solid rgba(255,255,255,.15) }
+    .ambient { background:#0b3b61; }
+    .diffuse { background:#3b5f0b; }
+    .specular { background:#613b0b; }
+    a { color: #9fd3ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <aside id="ui">
+      <h1>Basic Lighting (Phong)</h1>
+      <p class="desc">Hidupkan/matikan komponen pencahayaan dan ubah parameternya. <br />Model: <strong>Ambient + Diffuse + Specular</strong>.</p>
+
+      <div class="card">
+        <div class="row"><label><input id="ambientOn" type="checkbox" checked /> Ambient on</label><span class="small" id="ambientVal">intensity: 0.25</span></div>
+        <input id="ambientIntensity" type="range" min="0" max="1" step="0.01" value="0.25" />
+        <div class="row"><label>Ambient color</label><input id="ambientColor" type="color" value="#ffffff" /></div>
+      </div>
+
+      <div class="card">
+        <div class="row"><label><input id="diffuseOn" type="checkbox" checked /> Diffuse on (Directional Light)</label><span class="small" id="diffuseVal">intensity: 1.00</span></div>
+        <input id="diffuseIntensity" type="range" min="0" max="3" step="0.01" value="1" />
+        <div class="row"><label>Light color</label><input id="lightColor" type="color" value="#ffffff" /></div>
+        <div class="row"><label>Light dir X</label><input id="lightDirX" type="range" min="-1" max="1" step="0.01" value="0.5" /></div>
+        <div class="row"><label>Light dir Y</label><input id="lightDirY" type="range" min="-1" max="1" step="0.01" value="1.0" /></div>
+        <div class="row"><label>Light dir Z</label><input id="lightDirZ" type="range" min="-1" max="1" step="0.01" value="0.2" /></div>
+      </div>
+
+      <div class="card">
+        <div class="row"><label><input id="specularOn" type="checkbox" checked /> Specular on</label><span class="small" id="specularVal">shininess: 64</span></div>
+        <input id="shininess" type="range" min="1" max="256" step="1" value="64" />
+        <div class="row"><label>Specular color</label><input id="specularColor" type="color" value="#ffffff" /></div>
+      </div>
+
+      <div class="card">
+        <div class="row"><label>Material color</label><input id="materialColor" type="color" value="#2f66ff" /></div>
+        <div class="row"><label>Show grid</label><input id="gridOn" type="checkbox" checked /></div>
+        <p class="small">Tips: putar kamera dengan drag, zoom dengan scroll, dan geser dengan right-drag.
+        
+      </div>
+    </aside>
+
+    <main id="scene">
+      <div id="legend">
+        <span class="badge ambient">Ambient</span>
+        <span class="badge diffuse">Diffuse</span>
+        <span class="badge specular">Specular</span>
+      </div>
+    </main>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.166.0/build/three.module.js"
+    }
+  }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'https://unpkg.com/three@0.166.0/examples/jsm/controls/OrbitControls.js';
+
+  // --- Renderer & Scene ---
+  const container = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1020);
+
+  // Camera
+  const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 100);
+  camera.position.set(3.5, 2.5, 4.5);
+
+  // Controls
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  // Grid & ground
+  const grid = new THREE.GridHelper(20, 20, 0x334, 0x224);
+  grid.material.opacity = 0.25; grid.material.transparent = true;
+  scene.add(grid);
+
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 20),
+    new THREE.MeshPhongMaterial({ color: 0x111318, specular: new THREE.Color(0x000000), shininess: 8 })
+  );
+  ground.receiveShadow = true;
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -1.0;
+  scene.add(ground);
+
+  // Objects
+  const material = new THREE.MeshPhongMaterial({ color: 0x2f66ff, shininess: 64, specular: 0xffffff });
+
+  const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.75, 64, 32), material);
+  sphere.position.set(-1.2, 0, 0);
+  sphere.castShadow = true; sphere.receiveShadow = true;
+
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), material.clone());
+  box.position.set(1.2, 0, 0);
+  box.castShadow = true; box.receiveShadow = true;
+
+  scene.add(sphere, box);
+
+  // Lights
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.25); // Ambient component
+  scene.add(ambientLight);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.0); // Diffuse + Specular via Phong
+  dirLight.position.set(2, 4, 1);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(1024, 1024);
+
+  // Tweak shadow for nicer contact shadows
+  dirLight.shadow.camera.near = 0.5;
+  dirLight.shadow.camera.far = 20;
+  dirLight.shadow.normalBias = 0.02;
+  scene.add(dirLight);
+
+  // Small emissive sphere to indicate light direction (visual cue)
+  const lightViz = new THREE.Mesh(
+    new THREE.SphereGeometry(0.06, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  dirLight.add(lightViz);
+  lightViz.position.set(0, 0, 0);
+
+  // UI bindings
+  const $ = (id) => document.getElementById(id);
+  const ambientOn = $('ambientOn');
+  const ambientIntensity = $('ambientIntensity');
+  const ambientColor = $('ambientColor');
+  const ambientVal = $('ambientVal');
+
+  const diffuseOn = $('diffuseOn');
+  const diffuseIntensity = $('diffuseIntensity');
+  const lightColor = $('lightColor');
+  const lightDirX = $('lightDirX');
+  const lightDirY = $('lightDirY');
+  const lightDirZ = $('lightDirZ');
+  const diffuseVal = $('diffuseVal');
+
+  const specularOn = $('specularOn');
+  const shininess = $('shininess');
+  const specularColor = $('specularColor');
+  const specularVal = $('specularVal');
+
+  const materialColor = $('materialColor');
+  const gridOn = $('gridOn');
+
+  function updateLights() {
+    ambientLight.visible = ambientOn.checked;
+    ambientLight.intensity = parseFloat(ambientIntensity.value);
+    ambientLight.color = new THREE.Color(ambientColor.value);
+    ambientVal.textContent = `intensity: ${ambientLight.intensity.toFixed(2)}`;
+
+    dirLight.visible = diffuseOn.checked;
+    dirLight.intensity = parseFloat(diffuseIntensity.value);
+    dirLight.color = new THREE.Color(lightColor.value);
+    diffuseVal.textContent = `intensity: ${dirLight.intensity.toFixed(2)}`;
+
+    const lx = parseFloat(lightDirX.value);
+    const ly = parseFloat(lightDirY.value);
+    const lz = parseFloat(lightDirZ.value);
+    const dir = new THREE.Vector3(lx, ly, lz);
+    if (dir.lengthSq() < 1e-6) dir.set(0.0001, 1, 0.0001);
+    dir.normalize();
+    dirLight.position.copy(dir.clone().multiplyScalar(5));
+    dirLight.target.position.set(0, 0, 0);
+    scene.add(dirLight.target);
+
+    // --- Specular toggle handling ---
+    const specEnabled = specularOn.checked;
+    const shin = specEnabled ? parseFloat(shininess.value) : 0;
+    const specCol = specEnabled ? new THREE.Color(specularColor.value) : new THREE.Color(0x000000);
+    [sphere.material, box.material].forEach((m) => {
+      m.shininess = shin;
+      m.specular = specCol;
+      m.needsUpdate = true;
+    });
+    specularVal.textContent = specEnabled ? `shininess: ${shin}` : 'OFF';
+
+    [sphere.material, box.material].forEach((m) => (m.color = new THREE.Color(materialColor.value)));
+
+    grid.visible = gridOn.checked;
+  }
+
+  function reflectSpecularUI() {
+    const enabled = specularOn.checked;
+    shininess.disabled = !enabled;
+    specularColor.disabled = !enabled;
+  }
+
+  [ambientOn, ambientIntensity, ambientColor,
+   diffuseOn, diffuseIntensity, lightColor, lightDirX, lightDirY, lightDirZ,
+   specularOn, shininess, specularColor,
+   materialColor, gridOn].forEach(el => el.addEventListener('input', updateLights));
+
+  // Ensure checkboxes also trigger on 'change' for broader browser support
+  ambientOn.addEventListener('change', updateLights);
+  diffuseOn.addEventListener('change', updateLights);
+  gridOn.addEventListener('change', updateLights);
+
+  // Also reflect UI interactivity when toggling specular on/off
+  specularOn.addEventListener('change', () => { reflectSpecularUI(); updateLights(); });
+
+  reflectSpecularUI();
+  updateLights();
+
+  function onResize() {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener('resize', onResize);
+  onResize();
+
+  const clock = new THREE.Clock();
+  function animate() {
+    const t = clock.getElapsedTime();
+    sphere.rotation.y = t * 0.25; box.rotation.y = -t * 0.2; box.rotation.x = Math.sin(t * 0.2) * 0.15;
+
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+</body>
+</html>

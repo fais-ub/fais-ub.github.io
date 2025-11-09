@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Three.js — Shadows</title>
+  <style>
+    html,body{margin:0;height:100%;background:#111;overflow:hidden}
+    #info{position:fixed;left:12px;top:10px;color:#ddd;font:12px/1.2 system-ui,Arial;padding:8px 10px;background:#0008;border-radius:8px}
+    a{color:#8ab4ff;text-decoration:none}
+  </style>
+  <script type="importmap">
+  {
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.166.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.0/examples/jsm/"
+  }
+}
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const renderer = new THREE.WebGLRenderer({ antialias:true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111111);
+
+    const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 200);
+    camera.position.set(3, 2, 5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    // resize
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+// objects
+const sphere = new THREE.Mesh(
+  new THREE.SphereGeometry(0.8, 64, 32),
+  new THREE.MeshStandardMaterial({ color: 0x9fb0ff, metalness: 0.05, roughness: 0.35 })
+);
+sphere.position.set(0, 0, 0);
+sphere.castShadow = true;
+scene.add(sphere);
+
+const plane = new THREE.Mesh(
+  new THREE.PlaneGeometry(20, 20),
+  new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 1.0, metalness: 0.0 })
+);
+plane.rotation.x = -Math.PI/2; plane.position.y = -1; plane.receiveShadow = true; scene.add(plane);
+
+// lights
+scene.add(new THREE.AmbientLight(0x151515));
+
+const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+dir.position.set(3, 5, 2);
+dir.castShadow = true;
+dir.shadow.mapSize.set(2048, 2048);
+dir.shadow.bias = -0.0001;
+dir.shadow.normalBias = 0.02;
+
+// tune shadow camera (important for quality)
+const cam = dir.shadow.camera;
+cam.left = -5; cam.right = 5; cam.top = 5; cam.bottom = -5; cam.near = 0.5; cam.far = 20;
+cam.updateProjectionMatrix();
+scene.add(dir);
+
+import { CameraHelper } from "three";
+const shadowCamHelper = new CameraHelper(dir.shadow.camera);
+shadowCamHelper.visible = false; // set true to debug
+scene.add(shadowCamHelper);
+
+// extra moving point light to add dynamics
+const point = new THREE.PointLight(0xffddaa, 0.5, 0, 2);
+point.position.set(-2, 1.2, -2);
+scene.add(point);
+point.add(new THREE.Mesh(new THREE.SphereGeometry(0.05,16,8), new THREE.MeshBasicMaterial({ color:0xffddaa })));
+
+renderer.shadowMap.enabled = true;
+
+function update(){
+  sphere.position.x = Math.sin(T*0.7)*0.8;
+  sphere.position.z = Math.cos(T*0.7)*0.8;
+}
+
+    // animate loop
+    function animate(){
+      requestAnimationFrame(animate);
+      T += 0.016;
+      update();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    let T = 0;
+    animate();
+  </script>
+<div id='info'>6) Shadows: aktifkan cast/receiveShadow, atur shadow.mapSize & shadow.camera untuk kualitas. Gerakkan bola untuk melihat bayangan.</div>
+</html>

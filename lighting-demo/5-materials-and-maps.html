@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Three.js — Materials & Maps</title>
+  <style>
+    html,body{margin:0;height:100%;background:#111;overflow:hidden}
+    #info{position:fixed;left:12px;top:10px;color:#ddd;font:12px/1.2 system-ui,Arial;padding:8px 10px;background:#0008;border-radius:8px}
+    a{color:#8ab4ff;text-decoration:none}
+  </style>
+  <script type="importmap">
+  {
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.166.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.0/examples/jsm/"
+  }
+}
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const renderer = new THREE.WebGLRenderer({ antialias:true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111111);
+
+    const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 200);
+    camera.position.set(3, 2, 5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    // resize
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+// textures (diffuse and normal). Using public CDN textures with CORS-friendly hosting.
+const loader = new THREE.TextureLoader();
+const colorMap = loader.load("https://cdn.jsdelivr.net/gh/mrdoob/three.js@r166/examples/textures/uv_grid_opengl.jpg");
+colorMap.colorSpace = THREE.SRGBColorSpace;
+
+const normalMap = loader.load("https://cdn.jsdelivr.net/gh/mrdoob/three.js@r166/examples/textures/water/Water_1_M_Normal.jpg");
+
+const geo = new THREE.SphereGeometry(0.9, 96, 48);
+
+// left: Phong + map + normalMap
+const phong = new THREE.MeshPhongMaterial({
+  color: 0xffffff,
+  specular: 0x222222,
+  shininess: 60,
+  map: colorMap,
+  normalMap: normalMap
+});
+const left = new THREE.Mesh(geo, phong);
+left.position.set(-1.6, 0, 0);
+left.castShadow = true;
+scene.add(left);
+
+// right: Standard (PBR) + map + normalMap
+const pbr = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  metalness: 0.2,
+  roughness: 0.35,
+  map: colorMap,
+  normalMap: normalMap
+});
+const right = new THREE.Mesh(geo, pbr);
+right.position.set(1.6, 0, 0);
+right.castShadow = true;
+scene.add(right);
+
+// ground
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30,15), new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.9 }));
+ground.rotation.x = -Math.PI/2; ground.position.y = -1; ground.receiveShadow = true; scene.add(ground);
+
+// lights: ambient + moving point + subtle directional
+scene.add(new THREE.AmbientLight(0x161616));
+
+const dir = new THREE.DirectionalLight(0xffffff, 0.4);
+dir.position.set(-3, 4, 1);
+dir.castShadow = true;
+scene.add(dir);
+
+const point = new THREE.PointLight(0xffffff, 1.1, 0, 2);
+point.position.set(0, 1.2, 3);
+point.castShadow = true;
+scene.add(point);
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06,16,8), new THREE.MeshBasicMaterial({ color:0xffffff }));
+point.add(bulb);
+
+renderer.shadowMap.enabled = true;
+
+function update(){
+  point.position.x = Math.cos(T*0.8)*2.2;
+  point.position.z = Math.sin(T*0.8)*2.2;
+}
+
+    // animate loop
+    function animate(){
+      requestAnimationFrame(animate);
+      T += 0.016;
+      update();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    let T = 0;
+    animate();
+  </script>
+<div id='info'>5) Materials & Maps: kiri Phong (specular/shininess), kanan PBR (metalness/roughness). Keduanya pakai map + normalMap.</div>
+</html>

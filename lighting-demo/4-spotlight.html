@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Three.js — Spotlight</title>
+  <style>
+    html,body{margin:0;height:100%;background:#111;overflow:hidden}
+    #info{position:fixed;left:12px;top:10px;color:#ddd;font:12px/1.2 system-ui,Arial;padding:8px 10px;background:#0008;border-radius:8px}
+    a{color:#8ab4ff;text-decoration:none}
+  </style>
+  <script type="importmap">
+  {
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.166.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.0/examples/jsm/"
+  }
+}
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const renderer = new THREE.WebGLRenderer({ antialias:true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111111);
+
+    const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 200);
+    camera.position.set(3, 2, 5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    // resize
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+// target object
+const box = new THREE.Mesh(
+  new THREE.BoxGeometry(1,1,1),
+  new THREE.MeshPhongMaterial({ color: 0x99ddff, specular: 0xffffff, shininess: 60 })
+);
+box.position.y = 0.0; box.castShadow = true; scene.add(box);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20,20), new THREE.MeshPhongMaterial({ color: 0x222222 }));
+ground.rotation.x = -Math.PI/2; ground.position.y = -1; ground.receiveShadow = true; scene.add(ground);
+
+scene.add(new THREE.AmbientLight(0x151515));
+
+const spot = new THREE.SpotLight(0xffffff, 1.2, 0, Math.PI/8, 0.25, 2);
+spot.position.set(3, 3, 2);
+spot.target = box;
+spot.castShadow = true;
+scene.add(spot);
+
+renderer.shadowMap.enabled = true;
+
+// helper cone
+import { SpotLightHelper } from "three";
+const helper = new SpotLightHelper(spot);
+scene.add(helper);
+
+function update(){
+  // orbit the spotlight around the target and breathe the angle/penumbra
+  spot.position.x = Math.cos(T*0.5)*3.0;
+  spot.position.z = Math.sin(T*0.5)*3.0;
+  spot.angle = Math.PI/10 + Math.sin(T*0.7)*0.1;
+  spot.penumbra = 0.2 + (Math.sin(T*0.6)*0.5+0.5)*0.5;
+  helper.update();
+}
+
+    // animate loop
+    function animate(){
+      requestAnimationFrame(animate);
+      T += 0.016;
+      update();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    let T = 0;
+    animate();
+  </script>
+<div id='info'>4) Spotlight: main-main dengan angle & penumbra. Spotlight berputar mengitari kubus, terlihat tepi kerucut cahaya.</div>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Three.js — Basic Phong</title>
+  <style>
+    html,body{margin:0;height:100%;background:#111;overflow:hidden}
+    #info{position:fixed;left:12px;top:10px;color:#ddd;font:12px/1.2 system-ui,Arial;padding:8px 10px;background:#0008;border-radius:8px}
+    a{color:#8ab4ff;text-decoration:none}
+  </style>
+  <script type="importmap">
+  {
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.166.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.0/examples/jsm/"
+  }
+}
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const renderer = new THREE.WebGLRenderer({ antialias:true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111111);
+
+    const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 200);
+    camera.position.set(3, 2, 5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    // resize
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+// ground
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(20,20),
+  new THREE.MeshPhongMaterial({ color: 0x222222 })
+);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -1;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// object
+const sphere = new THREE.Mesh(
+  new THREE.SphereGeometry(0.9, 64, 32),
+  new THREE.MeshPhongMaterial({ color: 0x9fb0ff, specular: 0xffffff, shininess: 64 })
+);
+sphere.position.y = 0;
+sphere.castShadow = true;
+scene.add(sphere);
+
+// lights
+const ambient = new THREE.AmbientLight(0x202020);
+scene.add(ambient);
+
+const point = new THREE.PointLight(0xffffff, 1.3, 0, 2);
+point.castShadow = true;
+point.position.set(2, 1.5, 2);
+scene.add(point);
+
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+point.add(bulb);
+
+renderer.shadowMap.enabled = true;
+point.shadow.mapSize.set(1024, 1024);
+point.shadow.bias = -0.00015;
+
+function update(){
+  // move light in a circle to show specular highlight
+  point.position.x = Math.cos(T*0.8) * 2.2;
+  point.position.z = Math.sin(T*0.8) * 2.2;
+}
+
+    // animate loop
+    function animate(){
+      requestAnimationFrame(animate);
+      T += 0.016;
+      update();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    let T = 0;
+    animate();
+  </script>
+<div id='info'>1) Basic Phong: Ambient + PointLight (decay=2). Orbit untuk melihat highlight. Cahaya bergerak mengitari bola.</div>
+</html>
