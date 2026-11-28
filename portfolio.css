@@ -52,7 +52,8 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .wordmark { font-size: 1.55rem; text-decoration: none; letter-spacing: -0.045em; }
 .masthead nav, .actions, .profile-links, .contact-links { display: flex; flex-wrap: wrap; gap: 0.7rem 1.75rem; }
 .masthead nav a { padding-block: 0.35rem; font-size: 0.95rem; font-weight: 650; text-decoration: none; }
-.masthead nav a:hover { text-decoration: underline; }
+.masthead nav a:hover, .masthead nav a[aria-current] { text-decoration: underline; }
+.masthead nav a[aria-current] { color: var(--accent); }
 
 .hero {
   display: grid;
@@ -134,6 +135,38 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 .contact-links { gap: 0.65rem 1.75rem; }
 .footer { flex-wrap: wrap; padding-block: 1.25rem 2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
 
+.blog-hero { display: block; }
+.blog-hero h1 {
+  max-width: 19ch;
+  margin: 0 0 1.1rem;
+  font-size: clamp(2.65rem, 7vw, 6.1rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.blog-hero .intro { max-width: 57ch; }
+.byline { margin-top: 1.25rem; color: var(--peach); font-weight: 650; }
+.blog-list { list-style: none; padding: clamp(2rem, 5vw, 4rem) 0; }
+.post-summary { border-left: 3px solid var(--rust); padding: clamp(1rem, 3vw, 2rem); background: var(--panel); }
+.post-summary h2 { max-width: 24ch; font-size: clamp(1.85rem, 4vw, 3.5rem); letter-spacing: -0.035em; }
+.post-summary p { max-width: 65ch; margin-top: 0.75rem; color: var(--muted); }
+.article-copy {
+  max-width: 68ch;
+  margin-inline: auto;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.article-copy p + p { margin-top: 1em; }
+.article-copy h2 { margin: 1.35em 0 0.45em; font-size: clamp(1.75rem, 3.5vw, 2.6rem); letter-spacing: -0.035em; }
+.article-copy table { width: 100%; margin-block: 1.3rem; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
+.article-copy caption { padding-bottom: 0.5rem; color: var(--accent); font-weight: 650; text-align: left; }
+.article-copy th, .article-copy td { border-bottom: 1px solid var(--rule); padding: 0.65rem clamp(0.3rem, 1.75vw, 0.85rem); text-align: left; }
+.article-copy thead { background: var(--panel); }
+.article-copy td { font-variant-numeric: tabular-nums; }
+.article-copy .article-source { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); }
+.article-source a { color: var(--accent); }
+
 @media (max-width: 52rem) {
   .hero, .courses { grid-template-columns: minmax(0, 1fr); }
   .feature { max-width: 34rem; }
@@ -150,4 +183,6 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 @media (max-width: 29rem) {
   .masthead { align-items: flex-start; flex-direction: column; gap: 0.4rem; }
   .masthead nav { gap: 0.4rem 1.1rem; }
+  .article-copy table { font-size: 0.875rem; overflow-wrap: anywhere; }
+  .article-copy th, .article-copy td { padding-inline: 0.25rem; }
 }

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A beginner-friendly guide to predictive entropy and when a mobile model should hold back a coffee leaf classification.">
+  <title>When Should a Mobile Model Say “I’m Not Sure”? | Fais Al Huda</title>
+  <link rel="canonical" href="https://fais-ub.github.io/blog/predictive-entropy-coffee-leaves/">
+  <link rel="stylesheet" href="../../portfolio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="wrap masthead" id="top">
+    <a class="wordmark" href="../../">Fais Al Huda</a>
+    <nav aria-label="Main navigation">
+      <a href="../../#research">Research</a>
+      <a href="../../#teaching">Teaching</a>
+      <a href="../" aria-current="true">Blog</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <article aria-labelledby="article-title">
+      <header class="hero blog-hero">
+        <h1 id="article-title">When Should a Mobile Model Say “I’m Not Sure”?</h1>
+        <p class="intro">What predictive entropy tells us about coffee leaf photos and when to hold back a prediction.</p>
+        <p class="byline">Fais Al Huda</p>
+      </header>
+
+      <div class="article-copy">
+        <p>Imagine taking two photos of coffee leaves with your phone. In one, the leaf is sharp and fills the frame. In the other, a shadow covers most of it. A model might label both leaves <em>unhealthy</em>. If the app shows only the label, both answers look equally convincing.</p>
+        <p>In our study, we trained a lightweight model to sort photos of robusta coffee leaves into two groups, healthy and unhealthy. We wanted to know when a mobile version of the model should hold back an answer. For that, we looked at the probabilities behind each label.</p>
+
+        <h2>Same label, different uncertainty</h2>
+        <p>Suppose the model gives the first photo a 95% score for <em>unhealthy</em> and 5% for <em>healthy</em>. For the second photo, it gives 52% and 48%. If the app always picks the higher score, both photos get the same label. The second result is almost a tie.</p>
+
+        <table>
+          <caption>Illustrative model outputs for two coffee leaf photos</caption>
+          <thead>
+            <tr><th scope="col">Example</th><th scope="col">Healthy</th><th scope="col">Unhealthy</th><th scope="col">Entropy</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Photo A</th><td>5%</td><td>95%</td><td>Lower</td></tr>
+            <tr><th scope="row">Photo B</th><td>48%</td><td>52%</td><td>Higher</td></tr>
+          </tbody>
+        </table>
+
+        <p><strong>Predictive entropy</strong> measures how evenly the model spreads its probability across the possible labels. It is low when one label gets almost all the probability and highest when both labels get an equal share. A model can still be confidently wrong, so a low entropy score is only one signal to consider.</p>
+
+        <h2>What changes when the model can skip a photo?</h2>
+        <p>We used a separate set of images, called the validation set, to pick an entropy cutoff. We then applied that cutoff to the test set. When a photo’s entropy was above the cutoff, we held back its label. An app could use that moment to ask for a clearer photo.</p>
+
+        <table>
+          <caption>Test results for the mobile model</caption>
+          <thead>
+            <tr><th scope="col">Decision rule</th><th scope="col">Accuracy on answered photos</th><th scope="col">Test photos answered</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Answer every photo</th><td>78.21%</td><td>100%</td></tr>
+            <tr><th scope="row">Hold back uncertain answers</th><td>83.08%</td><td>85.90%</td></tr>
+          </tbody>
+        </table>
+
+        <p>The 83.08% accuracy applies to the photos that received a label. The percentage of all photos that received an answer is called <em>coverage</em>. At 85.90% coverage, about 14 in 100 test photos received no answer. That trade-off matters whenever someone relies on the app for a decision.</p>
+
+        <h2>What to report in your own experiment</h2>
+        <p>If you try this with your own model, choose the cutoff on validation data and report two numbers on the test set. Show how often the model is right when it answers and how often it answers at all. Then look through some of the photos it skipped. Can you spot a pattern that would help you decide what the app should ask the user to do next?</p>
+
+        <p class="article-source">This post is based on our paper in IEEE INFINITYS 2026. <a href="https://doi.org/10.1109/INFINITYS69204.2026.11665997">Paper DOI</a> · <a href="https://scholar.ub.ac.id/en/publications/information-theoretic-uncertainty-analysis-for-mobile-deep-learni/">University publication record</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Fais Al Huda · Universitas Brawijaya</p>
+    <a href="#top">Back to top</a>
+  </footer>
+</body>
+</html>
