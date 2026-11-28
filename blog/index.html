@@ -1,3 +1,6 @@
+---
+permalink: /blog/
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Lab notes on computer vision, Android development, and research methods for students and developers.">
   <title>Lab Notes | Fais Al Huda</title>
-  <link rel="canonical" href="https://fais-ub.github.io/blog/">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
   <link rel="stylesheet" href="../portfolio.css">
   <link rel="stylesheet" href="lab.css">
   <script src="archive.js" defer></script>
@@ -76,9 +79,9 @@
             <legend>Category</legend>
             <div class="archive-options">
               <label><input type="radio" name="category" value="" checked><span>All topics</span></label>
-              <label><input type="radio" name="category" value="computer-vision"><span>Computer Vision</span></label>
-              <label><input type="radio" name="category" value="android-edge-ai"><span>Android &amp; Edge AI</span></label>
-              <label><input type="radio" name="category" value="research-methods"><span>Research Methods</span></label>
+              {% for category in site.data.lab_categories %}
+              <label><input type="radio" name="category" value="{{ category[0] | escape }}"><span>{{ category[1] | escape }}</span></label>
+              {% endfor %}
             </div>
           </fieldset>
 
@@ -93,41 +96,23 @@
         <p class="archive-empty" hidden>Try another search or clear the filters to see more articles.</p>
 
         <ul class="archive-list" role="list">
-          <li data-category="android-edge-ai">
+          {% for post in site.posts %}
+          <li data-category="{{ post.lab_category | escape }}">
             <article>
-              <p class="lab-label">Android &amp; Edge AI</p>
-              <h3><a href="benchmarking-litert-on-android/">How to Benchmark a LiteRT Model on Android</a></h3>
-              <p>Time first inference in Kotlin, warm up the model, and measure median and p95 latency on a real phone.</p>
+              <p class="lab-label">{{ site.data.lab_categories[post.lab_category] | escape }}</p>
+              <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+              <p>{{ post.summary | escape }}</p>
+              {% if post.tags.size > 0 %}
               <ul class="article-tags" aria-label="Tags" role="list">
-                <li><a href="?tag=benchmarking#archive" data-tag="benchmarking">Benchmarking</a></li>
-                <li><a href="?tag=kotlin#archive" data-tag="kotlin">Kotlin</a></li>
-                <li><a href="?tag=litert#archive" data-tag="litert">LiteRT</a></li>
+                {% for tag in post.tags %}
+                {% assign tag_slug = tag | slugify %}
+                <li><a href="?tag={{ tag_slug | url_encode }}#archive" data-tag="{{ tag_slug | escape }}">{{ tag | escape }}</a></li>
+                {% endfor %}
               </ul>
+              {% endif %}
             </article>
           </li>
-          <li data-category="computer-vision">
-            <article>
-              <p class="lab-label">Computer Vision</p>
-              <h3><a href="evaluating-computer-vision-on-android/">How to Evaluate a Computer Vision Model on Android</a></h3>
-              <p>Check model predictions, time a CameraX workflow, and record what you find on a phone.</p>
-              <ul class="article-tags" aria-label="Tags" role="list">
-                <li><a href="?tag=benchmarking#archive" data-tag="benchmarking">Benchmarking</a></li>
-                <li><a href="?tag=camerax#archive" data-tag="camerax">CameraX</a></li>
-                <li><a href="?tag=model-evaluation#archive" data-tag="model-evaluation">Model Evaluation</a></li>
-              </ul>
-            </article>
-          </li>
-          <li data-category="research-methods">
-            <article>
-              <p class="lab-label">Research Methods</p>
-              <h3><a href="predictive-entropy-coffee-leaves/">When Should a Mobile Model Say “I’m Not Sure”?</a></h3>
-              <p>Use predictive entropy to decide when to hold back a coffee leaf classification, then measure accuracy and coverage.</p>
-              <ul class="article-tags" aria-label="Tags" role="list">
-                <li><a href="?tag=model-evaluation#archive" data-tag="model-evaluation">Model Evaluation</a></li>
-                <li><a href="?tag=uncertainty#archive" data-tag="uncertainty">Uncertainty</a></li>
-              </ul>
-            </article>
-          </li>
+          {% endfor %}
         </ul>
       </section>
 
@@ -136,8 +121,10 @@
         <h2 id="series-title">Test vision models on Android</h2>
         <p>Evaluate the full camera workflow, then benchmark inference in isolation.</p>
         <ol>
-          <li><a href="evaluating-computer-vision-on-android/">Evaluate the camera workflow</a></li>
-          <li><a href="benchmarking-litert-on-android/">Benchmark LiteRT inference</a></li>
+          {% assign series = site.posts | where_exp: "post", "post.android_series_order" | sort: "android_series_order" %}
+          {% for post in series %}
+          <li><a href="{{ post.url | relative_url }}">{{ post.android_series_title | default: post.title | escape }}</a></li>
+          {% endfor %}
         </ol>
         <div class="series-sample">
           <p class="lab-label">Benchmark protocol</p>

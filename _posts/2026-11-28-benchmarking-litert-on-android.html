@@ -1,0 +1,78 @@
+---
+title: "How to Benchmark a LiteRT Model on Android"
+date: 2026-11-28 18:15:47 +0700
+summary: "Time first inference in Kotlin, warm up the model, and measure median and p95 latency on a real phone."
+intro: "Time one model on one phone with a short Kotlin example. Then turn those timings into numbers you can explain and compare."
+description: "Benchmark a LiteRT model on Android with a short Kotlin example that measures first-run latency, median, and p95."
+lab_category: android-edge-ai
+tags: ["Benchmarking","Kotlin","LiteRT"]
+android_series_order: 2
+android_series_title: "Benchmark LiteRT inference"
+---
+
+<p>You’ve copied a <code>.tflite</code> file into your Android app and it runs. How fast is it? Time the first prediction after creating the interpreter, then see how long later predictions take once it has warmed up. Those numbers tell you about two different moments in the app.</p>
+
+<h2>Set up one model and one phone</h2>
+<p>Use a physical Android phone and a small <code>.tflite</code> image classifier with one fixed-size float32 input and one fixed-size float32 output. Put it at <code>app/src/main/assets/model.tflite</code>. This version uses LiteRT’s <code>Interpreter</code> API on the CPU with one thread.</p>
+<p>Add this line inside the app module’s <code>dependencies</code> block in <code>build.gradle.kts</code>. Your project should have <code>google()</code> in its dependency repositories. <a href="https://developers.google.com/edge/litert/android">LiteRT for Android guide</a></p>
+<pre tabindex="0" aria-label="Gradle dependency"><code>implementation("com.google.ai.edge.litert:litert:1.4.2")</code></pre>
+
+<h2>Time the calls in Kotlin</h2>
+<p>Add this function to a Kotlin file in your app and call <code>benchmarkLiteRt(applicationContext)</code> from a button or another one-time action. The function does its work on a background thread. Filter Android Studio’s Logcat by <code>LiteRTBench</code> to see the results.</p>
+<pre tabindex="0" aria-label="Kotlin example for benchmarking LiteRT"><code>import android.content.Context
+import android.util.Log
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Locale
+import kotlin.math.ceil
+import org.tensorflow.lite.Interpreter
+
+fun benchmarkLiteRt(context: Context) {
+    Thread {
+        fun buffer(bytes: Int) = ByteBuffer.allocateDirect(bytes)
+            .order(ByteOrder.nativeOrder())
+
+        val bytes = context.assets.open("model.tflite").use {
+            it.readBytes()
+        }
+        val model = buffer(bytes.size)
+        model.put(bytes)
+        model.rewind()
+
+        val options = Interpreter.Options().setNumThreads(1)
+        Interpreter(model, options).use { interpreter -&gt;
+            // Reuse a zero-filled input and a buffer for the scores.
+            val input = buffer(interpreter.getInputTensor(0).numBytes())
+            val output = buffer(interpreter.getOutputTensor(0).numBytes())
+
+            fun runOnceMs(): Double {
+                input.rewind()
+                output.rewind()
+                val start = System.nanoTime()
+                interpreter.run(input, output)
+                return (System.nanoTime() - start) / 1_000_000.0
+            }
+
+            val first = runOnceMs()
+            repeat(10) { runOnceMs() }
+            val times = DoubleArray(100) { runOnceMs() }.apply { sort() }
+            val middle = times.size / 2
+            val median = (times[middle - 1] + times[middle]) / 2
+            val p95 = times[ceil(times.size * 0.95).toInt() - 1]
+
+            val summary = String.format(
+                Locale.US,
+                "First %.2f ms | Median %.2f ms | p95 %.2f ms",
+                first, median, p95
+            )
+            Log.i("LiteRTBench", summary)
+        }
+    }.start()
+}</code></pre>
+<p>The code uses a zero-filled input so you can try the timing loop without setting up a camera. Use representative, already preprocessed images for a benchmark you plan to report. Keep image preparation outside the timed region when you want to compare inference alone. <a href="https://developers.google.com/edge/api/tflite/java/org/tensorflow/lite/Interpreter">Interpreter API reference</a></p>
+
+<h2>Read the numbers together</h2>
+<p><strong>First</strong> is the first inference after the interpreter is ready. Asset loading and interpreter setup happen before the timer starts. The ten extra warm-up runs stay out of the summary. <strong>Median</strong> describes the middle of the 100 timed runs. <strong>p95</strong> gives you a sense of the slower runs. If p95 is 24 ms, about 95% of those runs finished within 24 ms. That number is just an example.</p>
+<p>When comparing two models, keep the phone, input images, thread count, and run counts the same. Record the phone model and Android version, the LiteRT version, and the model’s input shape. For a separate measurement of interpreter setup or memory usage, try LiteRT’s benchmark tooling. <a href="https://developers.google.com/edge/litert/models/measurement">LiteRT benchmarking guide</a></p>
+
+<p class="article-source">If you want to know how long someone waits from taking a photo to seeing the answer, time that whole workflow separately. <a href="../evaluating-computer-vision-on-android/">See the previous post on evaluating the Android app.</a></p>

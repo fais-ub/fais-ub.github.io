@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- assign description = page.description | default: page.summary -%}
+  {%- assign canonical = page.url | absolute_url -%}
+  {% capture json_lt %}\u003c{% endcapture %}
+  <meta name="description" content="{{ description | escape }}">
+  <title>{{ page.title | escape }} | Fais Al Huda</title>
+  <link rel="canonical" href="{{ canonical | escape }}">
+  <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/blog/lab.css' | relative_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "url": {{ canonical | jsonify }},
+    "mainEntityOfPage": {{ canonical | jsonify }},
+    "headline": {{ page.title | jsonify | replace: '<', json_lt }},
+    "description": {{ description | jsonify | replace: '<', json_lt }},
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "@id": {{ '/#name' | absolute_url | jsonify }},
+      "name": "Fais Al Huda",
+      "url": {{ '/' | absolute_url | jsonify }}
+    }
+  }
+  </script>
+</head>
+<body class="lab">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="wrap masthead" id="top">
+    <a class="wordmark" href="{{ '/' | relative_url }}">Fais Al Huda</a>
+    <nav aria-label="Main navigation">
+      <a href="{{ '/#research' | relative_url }}">Research</a>
+      <a href="{{ '/#teaching' | relative_url }}">Teaching</a>
+      <a href="{{ '/blog/' | relative_url }}" aria-current="true">Blog</a>
+      <a href="{{ '/#contact' | relative_url }}">Contact</a>
+    </nav>
+  </header>
+
+  {% assign category = site.data.lab_categories[page.lab_category] %}
+  {% if page.android_series_order %}
+    {% assign series = site.posts | where_exp: 'post', 'post.android_series_order' | sort: 'android_series_order' %}
+    {% for post in series %}
+      {% if post.url == page.url %}
+        {% assign series_position = forloop.index %}
+        {% assign previous_index = forloop.index0 | minus: 1 %}
+        {% assign next_index = forloop.index %}
+        {% unless forloop.first %}{% assign previous_post = series[previous_index] %}{% endunless %}
+        {% unless forloop.last %}{% assign next_post = series[next_index] %}{% endunless %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  <main class="wrap" id="main" tabindex="-1">
+    <article aria-labelledby="article-title">
+      <header class="hero blog-hero">
+        <nav class="lab-article-links" aria-label="Blog navigation">
+          <a href="{{ '/blog/#archive' | relative_url }}">Article archive</a>
+          {% if category %}
+          <a href="{{ '/blog/' | relative_url }}?category={{ page.lab_category | url_encode }}#archive">{{ category | escape }}</a>
+          {% endif %}
+          {% if series_position %}
+          <a href="{{ '/blog/#android-series' | relative_url }}">Android series · Part {{ series_position }} of {{ series.size }}</a>
+          {% endif %}
+        </nav>
+        <h1 id="article-title">{{ page.title | escape }}</h1>
+        <p class="intro">{{ page.intro | default: page.summary | escape }}</p>
+        <p class="byline">Fais Al Huda</p>
+      </header>
+
+      <div class="article-copy">
+        {{ content }}
+      </div>
+      {% if series_position %}
+      <nav class="article-copy series-navigation" aria-label="Android series">
+        <a href="{{ '/blog/#android-series' | relative_url }}">Series overview</a>
+        {% if previous_post %}
+        <a href="{{ previous_post.url | relative_url }}">Previous: {{ previous_post.android_series_title | default: previous_post.title | escape }}</a>
+        {% endif %}
+        {% if next_post %}
+        <a href="{{ next_post.url | relative_url }}">Next: {{ next_post.android_series_title | default: next_post.title | escape }}</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+    </article>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Fais Al Huda · Universitas Brawijaya</p>
+    <a href="#top">Back to top</a>
+  </footer>
+</body>
+</html>
