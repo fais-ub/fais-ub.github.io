@@ -1,0 +1,11 @@
+url: "https://fais-ub.github.io"
+baseurl: ""
+timezone: Asia/Jakarta
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: lab-article
+      permalink: /blog/:slug/

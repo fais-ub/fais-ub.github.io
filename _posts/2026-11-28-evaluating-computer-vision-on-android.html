@@ -1,0 +1,31 @@
+---
+title: "How to Evaluate a Computer Vision Model on Android"
+date: 2026-11-28 18:09:26 +0700
+summary: "Check model predictions, time a CameraX workflow, and record what you find on a phone."
+intro: "Check the predictions, time the whole camera workflow, and write down enough detail for someone else to repeat your test."
+description: "A beginner-friendly guide to testing computer vision predictions, measuring latency, and reporting results on real Android phones."
+lab_category: computer-vision
+tags: ["Benchmarking","CameraX","Model Evaluation"]
+android_series_order: 1
+android_series_title: "Evaluate the camera workflow"
+---
+
+<p>You’ve trained an image classifier, exported it, and watched it label a photo on your phone. That first result feels good. Now try a sideways photo in dim light. If the label changes or takes longer to appear, where would you look first?</p>
+<p>I’d start with two questions. Does the model make the right predictions on Android? And how long does someone have to wait to see a result?</p>
+
+<h2>Start with photos you already know</h2>
+<p>Run the same small batch of labeled photos through your original model and the exact model file used by the app. If their predictions disagree, check how the app prepares the image. Does it rotate the photo correctly? Does it use the same crop, input size, color channel order, and pixel scaling? A photo can look upright on screen while the model receives it sideways. CameraX provides rotation information with each analysis frame. <a href="https://developer.android.com/media/camera/camerax/orientation-rotation">CameraX rotation guide</a></p>
+<p>Once that looks right, run the Android app over your full held-out test set. For a classifier, start with accuracy and a confusion matrix, which shows which labels get mixed up. If one class is rare, check its recall too. In a plant-leaf classifier, recall for unhealthy leaves tells you what share of the unhealthy examples the model caught. If your model draws boxes around objects, use a detection metric such as mean average precision and state the overlap rule you used.</p>
+<p>Keep the test set for the final measurement. If several photos show the same leaf or come from the same video, keep that group together when you split the data. Otherwise, the test may give the model credit for recognizing a near duplicate it saw in training.</p>
+
+<h2>Time the model and the app</h2>
+<p>Use a physical Android phone and a release or release-like build. Record the time spent running the model, then measure what the user experiences. For a photo app, that might mean timing from the tap on the shutter button to the moment the label appears. That second timer includes everything in between, such as image conversion, resizing, inference, and updating the screen. The LiteRT benchmark can help measure the model. Time the full workflow in your own app. <a href="https://developers.google.com/edge/litert/models/measurement">LiteRT benchmarking guide</a> · <a href="https://developer.android.com/codelabs/android-macrobenchmark-inspect">Android app benchmarking guide</a></p>
+<p>Record the first prediction after a fresh launch, then do a few warm-up runs before recording repeated timings. Report the median for a typical run and the 95th percentile, or p95, to show how slow the longer waits can be. A p95 of 160 ms means roughly 95% of the timed trials finished within 160 ms. That number is just an example. State how many trials you ran so readers can judge the estimate.</p>
+
+<h2>Try the camera the way people will use it</h2>
+<p>Try low light, glare, motion blur, and both portrait and landscape. If your app runs on live video, check how often fresh predictions reach the screen. A smooth preview can keep playing while the analyzer drops frames. If you expect people to use the app continuously, repeat the test after several minutes and see whether the phone slows down. <a href="https://developer.android.com/media/camera/camerax/analyze">CameraX image analysis guide</a></p>
+
+<h2>Leave a test record someone can repeat</h2>
+<p>Write down the phone model, Android version, model and runtime versions, input resolution, and whether you used the CPU or an accelerator. Include the number of test images and timed runs, the accuracy metrics, and the timing results. If you have a second phone, run the same procedure on it and report each device separately. One phone is enough to get started. Name it in the results so readers know exactly what you tested.</p>
+
+<p class="article-source">If your app sometimes holds back a prediction, report how often it gives an answer alongside how often those answers are right. <a href="../predictive-entropy-coffee-leaves/">See the coffee leaf example in the previous post.</a></p>
