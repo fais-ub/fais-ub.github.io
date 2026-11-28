@@ -19,6 +19,14 @@ This guide builds a live, on-device image classifier using CameraX and LiteRT's 
 
 ## Setup
 
+### Download the Android project
+
+[Download the complete CameraX and LiteRT Android project (ZIP, 13 MB)]({{ '/blog/downloads/camerax-litert-android.zip' | relative_url }}). It includes the tested Kotlin sample, Gradle Wrapper, MobileNetV2 model, and all 1,000 ImageNet labels.
+
+Extract the ZIP and open the `camerax-litert-android` folder in Android Studio. Use JDK 21 and Android SDK Platform 36. From a terminal with `ANDROID_HOME` set, run `./gradlew :app:assembleDebug` (Windows PowerShell: `.\gradlew.bat :app:assembleDebug`). The first build downloads Gradle and the Android dependencies. The model is ready to use from the included assets.
+
+### Configure a project from scratch
+
 Start with a view-based Android app. Use JDK 21, the Gradle 9.5.0 wrapper, Android Gradle Plugin (AGP) 9.3.0, and Android SDK Platform 36. Set `compileSdk = 36`, `targetSdk = 36`, and `minSdk = 24`. Set Java source and target compatibility to `JavaVersion.VERSION_17` in `android.compileOptions`. Keep `android.useAndroidX=true` in `gradle.properties`, `google()` in both plugin and dependency repositories, and `mavenCentral()` in dependency repositories.
 
 LiteRT 2.4.0 ships Kotlin 2.4 metadata. With Kotlin 2.2, the compiler reports an incompatible metadata version for classes such as `CompiledModel`. AGP 9.3 enables built-in Kotlin and defaults to Kotlin 2.2.10. For this setup, pin Kotlin 2.4.21 in the root `build.gradle.kts` and use AGP's built-in Kotlin support in the app module. [Android's built-in Kotlin setup](https://developer.android.com/build/migrate-to-built-in-kotlin)
@@ -369,7 +377,7 @@ Create an Android 16 virtual device in Android Studio's Device Manager. Set its 
 emulator -avd YOUR_AVD_NAME -camera-back virtualscene -camera-front none -no-snapshot-load
 ```
 
-After generating the model and labels, run `./gradlew :app:assembleDebug` from the project root (`gradlew.bat :app:assembleDebug` on Windows). Install and launch the app from Android Studio with the virtual device selected. Allow camera access when prompted. Look for the virtual scene in the preview and a label, score, and two timing values at the bottom. Rotate the device to landscape, press Home, and reopen the app to check that predictions resume.
+If you configured the project from scratch, generate the model and labels before building. The ZIP already includes both files. Install and launch the app from Android Studio with the virtual device selected. Allow camera access when prompted. Look for the virtual scene in the preview and a label, score, and two timing values at the bottom. Rotate the device to landscape, press Home, and reopen the app to check that predictions resume.
 
 On an Android 16 x86-64 emulator, the sample displayed the permission message after denial and then showed the rear-camera scene with live predictions after permission was granted. Predictions appeared in portrait and landscape. Android released the camera when the app went to the background and reopened it when the app returned. Use this check to verify the camera and inference path, then collect performance and accuracy results on a physical phone.
 
