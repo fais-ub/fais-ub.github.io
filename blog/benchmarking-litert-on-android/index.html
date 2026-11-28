@@ -7,6 +7,7 @@
   <title>How to Benchmark a LiteRT Model on Android | Fais Al Huda</title>
   <link rel="canonical" href="https://fais-ub.github.io/blog/benchmarking-litert-on-android/">
   <link rel="stylesheet" href="../../portfolio.css">
+  <link rel="stylesheet" href="../lab.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -25,7 +26,7 @@
   }
   </script>
 </head>
-<body>
+<body class="lab">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="wrap masthead" id="top">
     <a class="wordmark" href="../../">Fais Al Huda</a>
@@ -40,6 +41,11 @@
   <main class="wrap" id="main" tabindex="-1">
     <article aria-labelledby="article-title">
       <header class="hero blog-hero">
+        <nav class="lab-article-links" aria-label="Blog navigation">
+          <a href="../#archive">Article archive</a>
+          <a href="../?category=android-edge-ai#archive">Android &amp; Edge AI</a>
+          <a href="../#android-series">Android series · Part 2 of 2</a>
+        </nav>
         <h1 id="article-title">How to Benchmark a LiteRT Model on Android</h1>
         <p class="intro">Time one model on one phone with a short Kotlin example. Then turn those timings into numbers you can explain and compare.</p>
         <p class="byline">Fais Al Huda</p>
@@ -113,6 +119,10 @@ fun benchmarkLiteRt(context: Context) {
 
         <p class="article-source">If you want to know how long someone waits from taking a photo to seeing the answer, time that whole workflow separately. <a href="../evaluating-computer-vision-on-android/">See the previous post on evaluating the Android app.</a></p>
       </div>
+      <nav class="article-copy series-navigation" aria-label="Android series">
+        <a href="../#android-series">Series overview</a>
+        <a href="../evaluating-computer-vision-on-android/">Previous: Evaluate the camera workflow</a>
+      </nav>
     </article>
   </main>
 

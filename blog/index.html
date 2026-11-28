@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Notes on computer vision, mobile computing, and practical lessons from research by Fais Al Huda.">
-  <title>Computer Vision &amp; Android Notes | Fais Al Huda</title>
+  <meta name="description" content="Lab notes on computer vision, Android development, and research methods for students and developers.">
+  <title>Lab Notes | Fais Al Huda</title>
   <link rel="canonical" href="https://fais-ub.github.io/blog/">
   <link rel="stylesheet" href="../portfolio.css">
+  <link rel="stylesheet" href="lab.css">
+  <script src="archive.js" defer></script>
 </head>
-<body>
+<body class="lab">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="wrap masthead" id="top">
     <a class="wordmark" href="../">Fais Al Huda</a>
@@ -21,31 +23,132 @@
   </header>
 
   <main class="wrap" id="main" tabindex="-1">
-    <header class="hero blog-hero">
-      <h1>Blog</h1>
-      <p class="intro">Notes on computer vision, mobile computing, and lessons from research.</p>
+    <header class="lab-hero">
+      <div class="lab-hero-copy">
+        <h1>Lab Notes<span>.</span></h1>
+        <p>Build vision models, test them on real phones, and make sense of the results.</p>
+        <nav class="lab-jumps" aria-label="Blog navigation">
+          <a href="#archive">Browse articles</a>
+          <a href="#android-series">Android series</a>
+        </nav>
+      </div>
+
+      <figure class="experiment" aria-labelledby="experiment-title">
+        <figcaption>
+          <p class="lab-label">Coffee leaf experiment</p>
+          <h2 id="experiment-title">When should a model hold back?</h2>
+        </figcaption>
+        <div class="experiment-chart">
+          <div class="experiment-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+          <dl class="experiment-values">
+            <div>
+              <dt>Accuracy on answered photos</dt>
+              <dd><span class="experiment-bar" style="--value: 78.21%" aria-hidden="true"></span><span><span class="sr-only">Answer every photo: </span>78.21%</span></dd>
+              <dd><span class="experiment-bar cutoff" style="--value: 83.08%" aria-hidden="true"></span><span><span class="sr-only">Hold back uncertain answers: </span>83.08%</span></dd>
+            </div>
+            <div>
+              <dt>Test photos answered</dt>
+              <dd><span class="experiment-bar" style="--value: 100%" aria-hidden="true"></span><span><span class="sr-only">Answer every photo: </span>100%</span></dd>
+              <dd><span class="experiment-bar cutoff" style="--value: 85.90%" aria-hidden="true"></span><span><span class="sr-only">Hold back uncertain answers: </span>85.90%</span></dd>
+            </div>
+          </dl>
+        </div>
+        <ul class="experiment-legend" aria-hidden="true">
+          <li>Answer every photo</li>
+          <li>Hold back uncertain answers</li>
+        </ul>
+        <a class="experiment-link" href="predictive-entropy-coffee-leaves/">Read the experiment</a>
+      </figure>
     </header>
 
-    <ul class="blog-list" role="list">
-      <li>
-        <article class="post-summary" aria-labelledby="litert-benchmark-title">
-          <h2 id="litert-benchmark-title"><a href="benchmarking-litert-on-android/">How to Benchmark a LiteRT Model on Android</a></h2>
-          <p>A small Kotlin example for timing the first inference, warming up the model, and reading the median and p95 on a real phone.</p>
-        </article>
-      </li>
-      <li>
-        <article class="post-summary" aria-labelledby="android-vision-title">
-          <h2 id="android-vision-title"><a href="evaluating-computer-vision-on-android/">How to Evaluate a Computer Vision Model on Android</a></h2>
-          <p>A practical guide to checking predictions, timing a real camera workflow, and reporting what you find on a phone.</p>
-        </article>
-      </li>
-      <li>
-        <article class="post-summary" aria-labelledby="post-title">
-          <h2 id="post-title"><a href="predictive-entropy-coffee-leaves/">When Should a Mobile Model Say “I’m Not Sure”?</a></h2>
-          <p>Two coffee leaf photos can get the same label even when the model is much less certain about one of them. Predictive entropy gives us a way to decide when to hold an answer back.</p>
-        </article>
-      </li>
-    </ul>
+    <div class="lab-content">
+      <section class="archive" id="archive" aria-labelledby="archive-title">
+        <h2 id="archive-title">Article archive</h2>
+
+        <form class="archive-tools" id="archive-tools" role="search" aria-label="Search and filter articles" hidden>
+          <div class="archive-search">
+            <label class="sr-only" for="article-search">Search articles</label>
+            <input id="article-search" name="q" type="search" placeholder="Search articles">
+            <button type="submit">Search</button>
+          </div>
+
+          <fieldset class="archive-categories">
+            <legend>Category</legend>
+            <div class="archive-options">
+              <label><input type="radio" name="category" value="" checked><span>All topics</span></label>
+              <label><input type="radio" name="category" value="computer-vision"><span>Computer Vision</span></label>
+              <label><input type="radio" name="category" value="android-edge-ai"><span>Android &amp; Edge AI</span></label>
+              <label><input type="radio" name="category" value="research-methods"><span>Research Methods</span></label>
+            </div>
+          </fieldset>
+
+          <div class="archive-refine">
+            <label for="article-tag">Tag</label>
+            <select id="article-tag" name="tag"><option value="">All tags</option></select>
+            <button class="archive-clear" type="button" hidden>Clear filters</button>
+          </div>
+        </form>
+
+        <p class="archive-status" role="status"></p>
+        <p class="archive-empty" hidden>Try another search or clear the filters to see more articles.</p>
+
+        <ul class="archive-list" role="list">
+          <li data-category="android-edge-ai">
+            <article>
+              <p class="lab-label">Android &amp; Edge AI</p>
+              <h3><a href="benchmarking-litert-on-android/">How to Benchmark a LiteRT Model on Android</a></h3>
+              <p>Time first inference in Kotlin, warm up the model, and measure median and p95 latency on a real phone.</p>
+              <ul class="article-tags" aria-label="Tags" role="list">
+                <li><a href="?tag=benchmarking#archive" data-tag="benchmarking">Benchmarking</a></li>
+                <li><a href="?tag=kotlin#archive" data-tag="kotlin">Kotlin</a></li>
+                <li><a href="?tag=litert#archive" data-tag="litert">LiteRT</a></li>
+              </ul>
+            </article>
+          </li>
+          <li data-category="computer-vision">
+            <article>
+              <p class="lab-label">Computer Vision</p>
+              <h3><a href="evaluating-computer-vision-on-android/">How to Evaluate a Computer Vision Model on Android</a></h3>
+              <p>Check model predictions, time a CameraX workflow, and record what you find on a phone.</p>
+              <ul class="article-tags" aria-label="Tags" role="list">
+                <li><a href="?tag=benchmarking#archive" data-tag="benchmarking">Benchmarking</a></li>
+                <li><a href="?tag=camerax#archive" data-tag="camerax">CameraX</a></li>
+                <li><a href="?tag=model-evaluation#archive" data-tag="model-evaluation">Model Evaluation</a></li>
+              </ul>
+            </article>
+          </li>
+          <li data-category="research-methods">
+            <article>
+              <p class="lab-label">Research Methods</p>
+              <h3><a href="predictive-entropy-coffee-leaves/">When Should a Mobile Model Say “I’m Not Sure”?</a></h3>
+              <p>Use predictive entropy to decide when to hold back a coffee leaf classification, then measure accuracy and coverage.</p>
+              <ul class="article-tags" aria-label="Tags" role="list">
+                <li><a href="?tag=model-evaluation#archive" data-tag="model-evaluation">Model Evaluation</a></li>
+                <li><a href="?tag=uncertainty#archive" data-tag="uncertainty">Uncertainty</a></li>
+              </ul>
+            </article>
+          </li>
+        </ul>
+      </section>
+
+      <section class="android-series" id="android-series" aria-labelledby="series-title">
+        <p class="lab-label">Android series</p>
+        <h2 id="series-title">Test vision models on Android</h2>
+        <p>Evaluate the full camera workflow, then benchmark inference in isolation.</p>
+        <ol>
+          <li><a href="evaluating-computer-vision-on-android/">Evaluate the camera workflow</a></li>
+          <li><a href="benchmarking-litert-on-android/">Benchmark LiteRT inference</a></li>
+        </ol>
+        <div class="series-sample">
+          <p class="lab-label">Benchmark protocol</p>
+          <dl>
+            <div><dt>First inference</dt><dd>1 run</dd></div>
+            <div><dt>Warm-up</dt><dd>10 runs</dd></div>
+            <div><dt>Measured sample</dt><dd>100 runs</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="wrap footer">
