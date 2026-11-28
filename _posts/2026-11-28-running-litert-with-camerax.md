@@ -373,6 +373,11 @@ After generating the model and labels, run `./gradlew :app:assembleDebug` from t
 
 On an Android 16 x86-64 emulator, the sample displayed the permission message after denial and then showed the rear-camera scene with live predictions after permission was granted. Predictions appeared in portrait and landscape. Android released the camera when the app went to the background and reopened it when the app returned. Use this check to verify the camera and inference path, then collect performance and accuracy results on a physical phone.
 
+<figure style="margin-inline: 0">
+  <img src="{{ '/blog/images/camerax-litert-emulator.png' | relative_url }}" alt="A virtual room fills the Android emulator's camera preview. The prediction bar reads shoji, 18.8%, with a run time of 55.1 ms and an analyzer-to-UI time of 111.9 ms." width="2400" height="1080" style="max-width: 100%; height: auto" loading="lazy">
+  <figcaption>CameraX rear-camera preview on the Android 16 emulator in landscape. The bottom bar shows LiteRT’s top label and score, inference time, and analyzer-to-UI time for one frame.</figcaption>
+</figure>
+
 ## Results to collect on your phone
 
 The display shows the top ImageNet label and its softmax score, how long the `run()` call took, and how long elapsed between the analyzer callback and the UI update. The first frame's UI time includes model setup. The later UI times include frame conversion, tensor writes and reads, postprocessing, and waiting for the UI thread. They end around the text update, before the screen necessarily presents it. Capture-to-display timing requires a separate measurement with compatible timestamp timebases and a display presentation endpoint.
