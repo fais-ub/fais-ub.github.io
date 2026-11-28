@@ -146,7 +146,7 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 }
 .blog-hero .intro { max-width: 57ch; }
 .byline { margin-top: 1.25rem; color: var(--peach); font-weight: 650; }
-.blog-list { list-style: none; padding: clamp(2rem, 5vw, 4rem) 0; }
+.blog-list { display: grid; gap: 1rem; list-style: none; padding: clamp(2rem, 5vw, 4rem) 0; }
 .post-summary { border-left: 3px solid var(--rust); padding: clamp(1rem, 3vw, 2rem); background: var(--panel); }
 .post-summary h2 { max-width: 24ch; font-size: clamp(1.85rem, 4vw, 3.5rem); letter-spacing: -0.035em; }
 .post-summary p { max-width: 65ch; margin-top: 0.75rem; color: var(--muted); }
