@@ -119,7 +119,7 @@ permalink: /blog/
       <section class="android-series" id="android-series" aria-labelledby="series-title">
         <p class="lab-label">Android series</p>
         <h2 id="series-title">Test vision models on Android</h2>
-        <p>Evaluate the full camera workflow, then benchmark inference in isolation.</p>
+        <p>Evaluate the camera workflow, benchmark inference in isolation, then run a model on live camera frames.</p>
         <ol>
           {% assign series = site.posts | where_exp: "post", "post.android_series_order" | sort: "android_series_order" %}
           {% for post in series %}
