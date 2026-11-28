@@ -19,7 +19,27 @@ This guide builds a live, on-device image classifier using CameraX and LiteRT's 
 
 ## Setup
 
-Use a Kotlin Android app with a view-based `ComponentActivity`, `minSdk = 24`, and Google's Maven repository (`google()`). The example pins CameraX 1.5.3 and LiteRT 2.4.0. Add these lines to the app module's dependencies and point the launcher activity at `LiveClassifierActivity`. [CameraX release notes](https://developer.android.com/jetpack/androidx/releases/camera) · [LiteRT for Android](https://developers.google.com/edge/litert/android)
+Start with a view-based Android app. Use JDK 21, the Gradle 9.5.0 wrapper, Android Gradle Plugin (AGP) 9.3.0, and Android SDK Platform 36. Set `compileSdk = 36`, `targetSdk = 36`, and `minSdk = 24`. Set Java source and target compatibility to `JavaVersion.VERSION_17` in `android.compileOptions`. Keep `android.useAndroidX=true` in `gradle.properties`, `google()` in both plugin and dependency repositories, and `mavenCentral()` in dependency repositories.
+
+LiteRT 2.4.0 ships Kotlin 2.4 metadata. With Kotlin 2.2, the compiler reports an incompatible metadata version for classes such as `CompiledModel`. AGP 9.3 enables built-in Kotlin and defaults to Kotlin 2.2.10. For this setup, pin Kotlin 2.4.21 in the root `build.gradle.kts` and use AGP's built-in Kotlin support in the app module. [Android's built-in Kotlin setup](https://developer.android.com/build/migrate-to-built-in-kotlin)
+
+```kotlin
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+    }
+}
+
+plugins {
+    id("com.android.application") version "9.3.0" apply false
+}
+```
+
+In the app module, apply `id("com.android.application")` and remove any `org.jetbrains.kotlin.android` plugin declaration or equivalent version-catalog alias. Add these lines to the app module's `dependencies` block. [CameraX release notes](https://developer.android.com/jetpack/androidx/releases/camera) · [LiteRT for Android](https://developers.google.com/edge/litert/android)
 
 ```kotlin
 implementation("androidx.activity:activity-ktx:1.10.1")
@@ -29,10 +49,19 @@ implementation("androidx.camera:camera-view:1.5.3")
 implementation("com.google.ai.edge.litert:litert:2.4.0")
 ```
 
-Declare camera permission directly under `<manifest>`. The activity requests it at runtime before binding the camera.
+Declare camera permission directly under `<manifest>`. Register `LiveClassifierActivity` under `<application>` and move the launcher intent filter from the template activity to it. This example assumes the activity's Kotlin package matches the app's namespace. The activity requests camera permission at runtime.
 
 ```xml
 <uses-permission android:name="android.permission.CAMERA" />
+```
+
+```xml
+<activity android:name=".LiveClassifierActivity" android:exported="true">
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+</activity>
 ```
 
 Keep the model asset uncompressed so LiteRT can open it through the Android asset manager. Add this to the module's `android` block.
@@ -331,6 +360,18 @@ class LiveClassifierActivity : ComponentActivity() {
 ```
 
 This sample reads the target rotation when it binds and relies on ordinary activity recreation for configuration changes. If the activity handles configuration changes itself, or if the display rotates 180° without recreation, update the target rotation on both use cases with a display or orientation listener. Test rotation on the device you plan to ship. [CameraX use case rotations](https://developer.android.com/media/camera/camerax/orientation-rotation)
+
+### Run the example in an emulator
+
+Create an Android 16 virtual device in Android Studio's Device Manager. Set its back camera to **Virtual Scene**, then cold boot it. From a terminal with the Android SDK tools on your path, you can also start it by AVD name. [Android Emulator command-line options](https://developer.android.com/studio/run/emulator-commandline)
+
+```sh
+emulator -avd YOUR_AVD_NAME -camera-back virtualscene -camera-front none -no-snapshot-load
+```
+
+After generating the model and labels, run `./gradlew :app:assembleDebug` from the project root (`gradlew.bat :app:assembleDebug` on Windows). Install and launch the app from Android Studio with the virtual device selected. Allow camera access when prompted. Look for the virtual scene in the preview and a label, score, and two timing values at the bottom. Rotate the device to landscape, press Home, and reopen the app to check that predictions resume.
+
+On an Android 16 x86-64 emulator, the sample displayed the permission message after denial and then showed the rear-camera scene with live predictions after permission was granted. Predictions appeared in portrait and landscape. Android released the camera when the app went to the background and reopened it when the app returned. Use this check to verify the camera and inference path, then collect performance and accuracy results on a physical phone.
 
 ## Results to collect on your phone
 
