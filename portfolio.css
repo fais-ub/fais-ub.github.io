@@ -158,7 +158,20 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
   line-height: 1.75;
 }
 .article-copy p + p { margin-top: 1em; }
+.article-copy p code { overflow-wrap: anywhere; }
 .article-copy h2 { margin: 1.35em 0 0.45em; font-size: clamp(1.75rem, 3.5vw, 2.6rem); letter-spacing: -0.035em; }
+.article-copy pre {
+  margin: 1rem 0;
+  border-left: 3px solid var(--rust);
+  padding: 1rem;
+  overflow-x: auto;
+  background: var(--ink);
+  color: var(--paper);
+  font: 0.875rem/1.55 ui-monospace, Consolas, monospace;
+  tab-size: 4;
+}
+.article-copy pre code { font: inherit; }
+.article-copy pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .article-copy table { width: 100%; margin-block: 1.3rem; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
 .article-copy caption { padding-bottom: 0.5rem; color: var(--accent); font-weight: 650; text-align: left; }
 .article-copy th, .article-copy td { border-bottom: 1px solid var(--rule); padding: 0.65rem clamp(0.3rem, 1.75vw, 0.85rem); text-align: left; }
