@@ -278,6 +278,11 @@ Using TensorFlow 2.20.0, a smoke test exported the INT8 model with 12 synthetic 
 
 The Kotlin changes also built and displayed a label and dequantized score over the rear-camera preview on an Android 16 x86-64 emulator using Virtual Scene. For device performance, follow the measurements below on a physical phone.
 
+<figure id="int8-emulator-result" style="width: 100%; max-width: 22rem; margin-inline: auto">
+  <img src="{{ '/blog/images/camerax-litert-int8-emulator.png' | relative_url }}" alt="A virtual living room in the CameraX preview. The LiteRT prediction bar reads home theater, 10.5%, with an inference time of 71.8 ms and an analyzer-to-UI time of 251.5 ms." width="1080" height="2400" style="max-width: 100%; height: auto" loading="lazy">
+  <figcaption>The INT8 MobileNetV2 build running on the Android 16 emulator. The CameraX preview shows the virtual rear-camera scene, and the bottom bar shows LiteRT’s top label, dequantized score, and timings for one frame.</figcaption>
+</figure>
+
 ### Measurements on a phone
 
 Use the [benchmark protocol in Part 2]({{ '/blog/benchmarking-litert-on-android/' | relative_url }}) as a starting point. On one physical phone, use the same LiteRT version, CPU configuration, camera resolution, and frame-processing code for both variants. Build once with each value of `USE_INT8`. Record the first prediction separately. For steady state, discard at least 10 warm-up frames, collect at least 100 measured samples per build, and repeat the runs in alternating order. Use the same stable scene for the live comparison or replay a fixed set of frames if you need paired inputs.
