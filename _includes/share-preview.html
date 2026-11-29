@@ -1,9 +1,13 @@
 {%- assign share_title = include.title | default: site.title -%}
 {%- assign share_description = include.description | default: site.tagline -%}
 {%- assign share_url = include.path | default: page.url | absolute_url -%}
-{%- assign share_image = '/assets/lab-in-progress-og.png' | absolute_url -%}
-{%- capture share_image_alt -%}{{ site.title }} logo and tagline. {{ site.tagline }}.{%- endcapture %}
-<meta property="og:type" content="website">
+{%- assign share_image = include.image | default: '/assets/lab-in-progress-og.png' | absolute_url -%}
+{%- if include.image -%}
+  {%- assign share_image_alt = include.image_alt | default: share_title -%}
+{%- else -%}
+  {%- capture share_image_alt -%}{{ site.title }} logo and tagline. {{ site.tagline }}.{%- endcapture -%}
+{%- endif %}
+<meta property="og:type" content="{{ include.type | default: 'website' | escape }}">
 <meta property="og:site_name" content="{{ site.title | escape }}">
 <meta property="og:title" content="{{ share_title | escape }}">
 <meta property="og:description" content="{{ share_description | escape }}">

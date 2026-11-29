@@ -2,6 +2,8 @@
 title: "From Camera Pixels to INT8 Tensors: Quantizing a LiteRT Image Classifier"
 date: 2026-11-29 10:25:00 +0700
 summary: "Compare float32 and INT8 in the same CameraX classifier, from RGB pixels and tensor metadata to model size, accuracy, and latency."
+share_image: "/blog/images/share/quantizing-litert-camera-images-int8.png"
+share_image_alt: "Lab Notes card showing an illustrative conversion from RGB channel value 64 to normalized float32 value minus 0.498 and INT8 code minus 64."
 lab_category: android-edge-ai
 tags: ["CameraX", "Kotlin", "LiteRT", "Quantization"]
 android_series_order: 4

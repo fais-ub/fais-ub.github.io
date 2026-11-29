@@ -1,6 +1,9 @@
 ---
 title: "Write a specific title"
 summary: "Describe what readers will learn or reproduce in one sentence."
+# To use an article-specific sharing card, add the path to a 1200 × 630 PNG and describe its content.
+# share_image: "/blog/images/share/short-slug.png"
+# share_image_alt: "Describe the graphic for readers who cannot see it."
 lab_category: computer-vision
 tags: ["Example Tag"]
 published: false
