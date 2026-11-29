@@ -276,6 +276,8 @@ Desktop scores help isolate model and preprocessing changes. For a device parity
 
 Using TensorFlow 2.20.0, a smoke test exported the INT8 model with 12 synthetic color-pattern images and ran both models on three separate synthetic inputs. The Part 3 float32 file was 13,983,292 bytes and the INT8 file was 4,011,952 bytes, a 71.3% reduction for these two files. The exported INT8 input used a scale of about `0.00784314` and zero point `−1`. Its output used a scale of `0.00390625` and zero point `−128`. These inputs and placeholder labels exercise the code path. Use labeled camera images to measure accuracy.
 
+The Kotlin changes also built and displayed a label and dequantized score over the rear-camera preview on an Android 16 x86-64 emulator using Virtual Scene. For device performance, follow the measurements below on a physical phone.
+
 ### Measurements on a phone
 
 Use the [benchmark protocol in Part 2]({{ '/blog/benchmarking-litert-on-android/' | relative_url }}) as a starting point. On one physical phone, use the same LiteRT version, CPU configuration, camera resolution, and frame-processing code for both variants. Build once with each value of `USE_INT8`. Record the first prediction separately. For steady state, discard at least 10 warm-up frames, collect at least 100 measured samples per build, and repeat the runs in alternating order. Use the same stable scene for the live comparison or replay a fixed set of frames if you need paired inputs.
