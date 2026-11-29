@@ -1,0 +1,314 @@
+---
+title: "From Camera Pixels to INT8 Tensors: Quantizing a LiteRT Image Classifier"
+date: 2026-11-29 10:25:00 +0700
+summary: "Compare float32 and INT8 in the same CameraX classifier, from RGB pixels and tensor metadata to model size, accuracy, and latency."
+lab_category: android-edge-ai
+tags: ["CameraX", "Kotlin", "LiteRT", "Quantization"]
+android_series_order: 4
+android_series_title: "Compare float32 and INT8"
+---
+
+CameraX delivers a frame whose RGB channels already fit in eight bits. Yet if you feed those bytes directly into an INT8 MobileNetV2, the model can run and still give the wrong answer. The pixel value, the normalized value the model was trained on, and the integer code LiteRT expects each mean something different.
+
+This guide takes the live classifier from [Part 3]({{ '/blog/running-litert-with-camerax/' | relative_url }}) and adds a full-integer version of the same MobileNetV2. You will export it, inspect the input and output tensor metadata, change the Kotlin buffer reads and writes, and compare the two models under the same conditions.
+
+## Setup
+
+Start with the [tested CameraX and LiteRT Android project]({{ '/blog/downloads/camerax-litert-android.zip' | relative_url }}). It uses CameraX 1.5.3, LiteRT 2.4.0, a CPU `CompiledModel`, and an ImageNet MobileNetV2 with a fixed `[1, 224, 224, 3]` input and `[1, 1000]` output. Keep its existing `model.tflite`, `labels.txt`, and Kotlin preprocessing as your float32 baseline. Run that app once before changing it.
+
+For conversion and evaluation, use Python 3.11 in a virtual environment and install `tensorflow==2.20.0` and `Pillow`. The pretrained weights download on the first export. Put representative JPEG or PNG images directly in a `calibration/` folder at the Android project root. Use camera images that cover the lighting, colors, backgrounds, and framing the deployed app will see. Start with 100–500 images if available. For evaluation, set aside a different, labeled set before calibration. [Post-training quantization in LiteRT](https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_quantization)
+
+### Three types in one camera pipeline
+
+| Stage | Representation | Meaning |
+| --- | --- | --- |
+| Camera color | RGB channels with values in `0…255` | Part 3 gets these unsigned channel values from packed Android pixel integers. CameraX supplies RGBA in that sample, and the model uses RGB. |
+| Model preprocessing | float32 values in `−1…1` | MobileNetV2 expects `pixel / 127.5 − 1` after center crop, rotation, and resize. |
+| Quantized model input | Signed `int8` values in `−128…127` | Each byte encodes a real value using the input tensor's scale and zero point. Kotlin stores signed INT8 values in a `ByteArray`. |
+
+`uint8` also has 256 codes, with a numeric range of `0…255`. If a different model declares UINT8 input, use its metadata and clamp to that range. The same byte pattern can mean `255` as UINT8 and `−1` as INT8. In Kotlin, `byte.toInt() and 0xff` recovers the unsigned numeric value from that pattern. For this article, both model tensors use signed INT8. Check each tensor independently. A model can have quantized weights and still expose float32 input and output. Float16 weight quantization is another export option and can also keep a float32 interface. [LiteRT tensor quantization specification](https://developers.google.com/edge/litert/quantization/quantization_spec)
+
+The scale is the real-value step between adjacent codes. The zero point is the integer code that represents real zero. In a LiteRT INT8 convolution, weights can have a separate scale for each output channel, while the bias uses INT32. The app only feeds the input tensor and reads the output tensor. LiteRT handles these internal types.
+
+<figure style="margin-inline: 0">
+  <img src="{{ '/blog/images/camerax-int8-pixel-pipeline.png' | relative_url }}" alt="An RGB channel value of 64 becomes approximately minus 0.498 after MobileNetV2 normalization. With an illustrative scale of one over 128 and a zero point of zero, it becomes the signed INT8 code minus 64." width="1200" height="380" style="max-width: 100%; height: auto" loading="lazy">
+  <figcaption>One channel value follows the same normalization in both builds. The INT8 build adds a conversion using the exported input tensor’s scale and zero point.</figcaption>
+</figure>
+
+## Procedure
+
+### Export full-integer MobileNetV2
+
+The converter uses the representative images to estimate ranges inside the network. Apply the same preprocessing policy that the live model receives. Save camera images upright or preserve their EXIF orientation, and retain a center square with the same framing as the analyzer. Pillow and Android can differ at interpolation and crop boundaries, so use the desktop helper for a repeatable offline comparison and verify Android tensor parity separately.
+
+Save this as `export_int8.py` in the Android project root. The converter is restricted to integer built-in operators and requested to expose INT8 at both ends. If an operation cannot be converted with these settings, fix the export rather than quietly changing the benchmark to a mixed-precision model. [Full integer quantization](https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_integer_quant)
+
+```python
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+from PIL import Image, ImageOps
+import tensorflow as tf
+
+ASSETS = Path("app/src/main/assets")
+
+
+def preprocess(path):
+    with Image.open(path) as source:
+        rgb = ImageOps.exif_transpose(source).convert("RGB")
+        side = min(rgb.size)
+        left, top = (rgb.width - side) / 2, (rgb.height - side) / 2
+        box = (left, top, left + side, top + side)
+        resized = rgb.resize((224, 224), Image.Resampling.BILINEAR, box)
+        return (np.asarray(resized, dtype=np.float32) / 127.5 - 1.0)[None, ...]
+
+
+def representative_images(paths):
+    for path in paths:
+        yield [preprocess(path)]
+
+
+def quant_params(detail, expected_shape):
+    params = detail["quantization_parameters"]
+    scales, zeros = params["scales"], params["zero_points"]
+    if (tuple(detail["shape"]) != expected_shape or detail["dtype"] != np.int8
+            or len(scales) != 1 or len(zeros) != 1
+            or not np.isfinite(scales[0]) or scales[0] <= 0
+            or not -128 <= zeros[0] <= 127):
+        raise ValueError("Expected a fixed-shape, per-tensor INT8 interface")
+    return {"scale": float(scales[0]), "zeroPoint": int(zeros[0])}
+
+
+def main():
+    paths = sorted(
+        path for path in Path("calibration").iterdir()
+        if path.is_file() and path.suffix.lower() in {".jpg", ".jpeg", ".png"}
+    )
+    if not paths:
+        raise ValueError("Add representative images to calibration/")
+
+    model = tf.keras.applications.MobileNetV2(weights="imagenet")
+    with TemporaryDirectory() as saved_model:
+        spec = tf.TensorSpec((1, 224, 224, 3), tf.float32, name="image")
+        model.export(saved_model, input_signature=[spec], verbose=False)
+        converter = tf.lite.TFLiteConverter.from_saved_model(saved_model)
+        converter.optimizations = [tf.lite.Optimize.DEFAULT]
+        converter.representative_dataset = lambda: representative_images(paths)
+        converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
+        converter.inference_input_type = tf.int8
+        converter.inference_output_type = tf.int8
+        model_bytes = converter.convert()
+
+    runner = tf.lite.Interpreter(model_content=model_bytes)
+    runner.allocate_tensors()
+    (input_detail,) = runner.get_input_details()
+    (output_detail,) = runner.get_output_details()
+    metadata = {
+        "input": quant_params(input_detail, (1, 224, 224, 3)),
+        "output": quant_params(output_detail, (1, 1000)),
+    }
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    (ASSETS / "model-int8.tflite").write_bytes(model_bytes)
+    (ASSETS / "model-int8.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    print(f"{len(paths)} calibration images, {len(model_bytes):,} model bytes")
+    print(json.dumps(metadata, indent=2))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Run `python export_int8.py`. The JSON is a sidecar file generated from the actual input and output tensors. Copy or regenerate it together with its matching `.tflite` file. The internal convolution weights can use one scale per output channel. The Kotlin changes need only the per-tensor parameters for the model interface.
+
+### Convert the input and decode the output in Kotlin
+
+Keep the CameraX analyzer, crop, rotation, resizing, and normalization from Part 3. The following changes go in `LiveClassifierActivity.kt`. A file-level switch lets you build the same app for either model without changing the camera path. Keep the existing `noCompress += "tflite"` packaging rule.
+
+Add these imports and declarations at file scope, alongside the existing imports and constants. The supported signed INT8 range is applied before narrowing to `Byte`, which would otherwise wrap. [LiteRT Kotlin TensorBuffer API](https://developers.google.com/edge/api/litert/kotlin/com/google/ai/edge/litert/TensorBuffer)
+
+```kotlin
+import kotlin.math.roundToInt
+import org.json.JSONObject
+
+private const val USE_INT8 = true
+
+private data class Quantization(val scale: Double, val zeroPoint: Int) {
+    init {
+        require(scale.isFinite() && scale > 0 && zeroPoint in -128..127)
+    }
+
+    fun encode(value: Float): Byte =
+        ((value / scale + zeroPoint).roundToInt()).coerceIn(-128, 127).toByte()
+
+    fun decode(value: Byte): Float =
+        ((value.toInt() - zeroPoint) * scale).toFloat()
+}
+
+private fun JSONObject.quantization(name: String): Quantization {
+    val tensor = getJSONObject(name)
+    return Quantization(tensor.getDouble("scale"), tensor.getInt("zeroPoint"))
+}
+```
+
+Add these fields next to the existing model and buffer fields in the activity. The analyzer worker owns them.
+
+```kotlin
+private var inputQuant: Quantization? = null
+private var outputQuant: Quantization? = null
+private val quantizedPixels = ByteArray(SIZE * SIZE * 3)
+```
+
+In the analyzer, choose the asset name when calling `CompiledModel.create`. Inside its existing `.also { … }` initializer, after allocating the buffers and confirming there is one input and one output, read the metadata once when running INT8. Keep the original label loading and preprocessor setup.
+
+```kotlin
+// Pass this in place of "model.tflite" in CompiledModel.create:
+if (USE_INT8) "model-int8.tflite" else "model.tflite"
+
+// Add this in the existing .also { ... } initialization block:
+if (USE_INT8) {
+    val json = assets.open("model-int8.json").bufferedReader().use { it.readText() }
+    val metadata = JSONObject(json)
+    inputQuant = metadata.quantization("input")
+    outputQuant = metadata.quantization("output")
+}
+```
+
+Replace the existing input write, timing, and output read in `analyze` with the following. The rest of the method can keep using `scores`, `runStart`, and `runEnd` as before. The input byte array is reused across frames. LiteRT returns a new output array, and this example converts it to floats so the original UI can display a score.
+
+```kotlin
+val pixels = checkNotNull(preprocessor).fill(frame)
+val encoding = inputQuant
+if (encoding == null) {
+    inputs.single().writeFloat(pixels)
+} else {
+    check(pixels.size == quantizedPixels.size)
+    for (i in pixels.indices) {
+        quantizedPixels[i] = encoding.encode(pixels[i])
+    }
+    inputs.single().writeInt8(quantizedPixels)
+}
+
+val runStart = SystemClock.elapsedRealtimeNanos()
+engine.run(inputs, outputs)
+val runEnd = SystemClock.elapsedRealtimeNanos()
+
+val decoding = outputQuant
+val scores = if (decoding == null) {
+    outputs.single().readFloat()
+} else {
+    val bytes = outputs.single().readInt8()
+    FloatArray(bytes.size) { decoding.decode(bytes[it]) }
+}
+```
+
+The formulas are `q = clamp(round(real / scale + zeroPoint))` for input and `real = (q − zeroPoint) × scale` for output. With an illustrative input scale of `1/128` and zero point of `0`, `64 / 127.5 − 1` is about `−0.498`, so the signed byte is `−64`. At the high end, `+1` would round to `128` and be clamped to `127`. Read the actual output parameters separately. Use the dequantized scores for display and thresholds. Equal INT8 codes can create ties between classes that had different float scores.
+
+### Evaluate both models on held-out images
+
+Make `eval.csv` with columns `path,label_index`. Paths are relative to the CSV file, and each index is zero-based in the original `labels.txt`. Use images with known ImageNet-equivalent classes and verify the label mapping. If you have no ground-truth labels, report prediction agreement or manually inspect disagreements separately from accuracy.
+
+Save this as `compare_models.py` alongside the exporter. It feeds each image to both models and reports top-1 accuracy and agreement. Kotlin's `roundToInt()` rounds ties toward positive infinity, so the offline encoder uses `floor(x + 0.5)` for the same rule.
+
+```python
+import csv
+from pathlib import Path
+
+import numpy as np
+import tensorflow as tf
+
+from export_int8 import ASSETS, preprocess, quant_params
+
+
+def open_model(name):
+    path = ASSETS / name
+    interpreter = tf.lite.Interpreter(model_path=str(path), num_threads=1)
+    interpreter.allocate_tensors()
+    (input_detail,) = interpreter.get_input_details()
+    (output_detail,) = interpreter.get_output_details()
+    return interpreter, input_detail, output_detail
+
+
+def predict(model, pixels, int8=False):
+    runner, input_detail, output_detail = model
+    if int8:
+        qin = quant_params(input_detail, (1, 224, 224, 3))
+        qout = quant_params(output_detail, (1, 1000))
+        codes = np.floor(pixels.astype(np.float64) / qin["scale"] + qin["zeroPoint"] + 0.5)
+        pixels = np.clip(codes, -128, 127).astype(np.int8)
+    runner.set_tensor(input_detail["index"], pixels)
+    runner.invoke()
+    scores = runner.get_tensor(output_detail["index"])[0]
+    if int8:
+        scores = (scores.astype(np.int32) - qout["zeroPoint"]) * qout["scale"]
+    return int(scores.argmax())
+
+
+float_model = open_model("model.tflite")
+int8_model = open_model("model-int8.tflite")
+manifest = Path("eval.csv")
+float_correct = int8_correct = agreement = total = 0
+with manifest.open(newline="", encoding="utf-8") as stream:
+    for row in csv.DictReader(stream):
+        truth = int(row["label_index"])
+        if not 0 <= truth < 1000:
+            raise ValueError(f"Invalid ImageNet index: {truth}")
+        pixels = preprocess(manifest.parent / row["path"])
+        fp = predict(float_model, pixels)
+        qp = predict(int8_model, pixels, int8=True)
+        float_correct += int(fp == truth)
+        int8_correct += int(qp == truth)
+        agreement += int(fp == qp)
+        total += 1
+if not total:
+    raise ValueError("Add held-out, labeled images to eval.csv")
+for label, count in (("float32 top-1", float_correct), ("INT8 top-1", int8_correct),
+                     ("top-1 agreement", agreement)):
+    print(f"{label}: {count}/{total} ({count / total:.1%})")
+```
+
+Desktop scores help isolate model and preprocessing changes. For a device parity check, save a test tensor after Android preprocessing, run the same tensor offline, and compare several dequantized scores and ranked labels. Use a tolerance for floating-point differences. For image conversion parity, start with an upright, known-color image and compare pixels away from edges, then test the crop and rotation separately.
+
+## Results
+
+### Conversion check
+
+Using TensorFlow 2.20.0, a smoke test exported the INT8 model with 12 synthetic color-pattern images and ran both models on three separate synthetic inputs. The Part 3 float32 file was 13,983,292 bytes and the INT8 file was 4,011,952 bytes, a 71.3% reduction for these two files. The exported INT8 input used a scale of about `0.00784314` and zero point `−1`. Its output used a scale of `0.00390625` and zero point `−128`. These inputs and placeholder labels exercise the code path. Use labeled camera images to measure accuracy.
+
+The Kotlin changes also built and displayed a label and dequantized score over the rear-camera preview on an Android 16 x86-64 emulator using Virtual Scene. For device performance, follow the measurements below on a physical phone.
+
+### Measurements on a phone
+
+Use the [benchmark protocol in Part 2]({{ '/blog/benchmarking-litert-on-android/' | relative_url }}) as a starting point. On one physical phone, use the same LiteRT version, CPU configuration, camera resolution, and frame-processing code for both variants. Build once with each value of `USE_INT8`. Record the first prediction separately. For steady state, discard at least 10 warm-up frames, collect at least 100 measured samples per build, and repeat the runs in alternating order. Use the same stable scene for the live comparison or replay a fixed set of frames if you need paired inputs.
+
+| Metric | How to compare |
+| --- | --- |
+| Model size | Compare the bytes of the two `.tflite` files. Record APK size separately if both models are packaged. |
+| Accuracy | Report top-1 correct out of the same number of held-out labeled images and the percentage for each model. Record agreement separately. |
+| Inference latency | Report median and p95 in milliseconds around `engine.run()` on the same phone and accelerator. |
+| Analyzer-to-UI latency | Report median and p95 from analyzer callback to UI update. This includes preprocessing, tensor conversion, output decoding, and UI scheduling. |
+| Throughput | Count analyzed frames and displayed predictions per second over a fixed interval. CameraX can skip waiting frames, and Part 3's UI gate can skip a display update. |
+
+Collect inference timings on the worker for every analyzed frame you count. For analyzer-to-UI latency, collect timings where the UI update actually occurs and record that sample count separately. Avoid logging every frame inside the timed interval. Keep the first-run and steady-state records separate, and note the phone, Android version, delivered resolution, and whether the device was warming up.
+
+## Interpretation
+
+- **Smaller model, similar latency.** The file size reduction concerns stored weights. End-to-end speed also depends on frame conversion, memory copies, and the runtime kernels used on the phone. This Kotlin example adds an explicit float-to-byte pass before inference.
+- **Faster inference, little UI improvement.** Time preprocessing, buffer writes and reads, and UI scheduling separately. A shorter `engine.run()` can leave the rest of the pipeline as the main cost.
+- **Agreement drops sharply.** Check RGB order, the MobileNetV2 normalization range, and both tensors' data types, scales, and zero points before changing the model. A mismatch can still produce finite scores. If preprocessing matches, compare INT8 errors across lighting conditions and revisit what the calibration set covers.
+- **INT8 loses accuracy on a few classes.** Inspect the paired examples and score margins. Report the held-out sample count and class distribution so readers can judge how much weight to place on the change.
+
+For an accelerator comparison, start with the CPU baseline and record the actual runtime configuration and the separate timing distributions for each supported backend. Integer input alone does not identify which backend executed the graph.
+
+## Try it yourself
+
+Export your INT8 model, run a few held-out images through both models, and check the label and score for one case where they disagree. Then switch the Android project to INT8 and run the virtual camera to verify the live data path. For production measurements, run both variants on a physical phone with the same scene and save the sample counts, median, and p95.
+
+## References
+
+- [Part 3 and the tested CameraX Android project]({{ '/blog/running-litert-with-camerax/' | relative_url }})
+- [Keras MobileNetV2 preprocessing](https://keras.io/api/applications/mobilenet/mobilenet_models/)
+- [LiteRT post-training integer quantization](https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_integer_quant)
+- [LiteRT INT8 tensor specification](https://developers.google.com/edge/litert/quantization/quantization_spec)
+- [LiteRT Kotlin TensorBuffer API](https://developers.google.com/edge/api/litert/kotlin/com/google/ai/edge/litert/TensorBuffer)
