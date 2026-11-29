@@ -80,6 +80,20 @@ h1 {
   letter-spacing: -0.075em;
 }
 h1 span { display: block; color: var(--peach); font-style: italic; }
+.site-hero h1 {
+  max-width: 9ch;
+  margin-bottom: 1.15rem;
+  font-size: clamp(3.15rem, 8.6vw, 8rem);
+  line-height: 0.95;
+}
+.site-tagline {
+  max-width: 32ch;
+  margin-bottom: 0.85rem;
+  color: var(--peach);
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
 .intro { max-width: 45ch; color: #ece0d1; font-size: 1.08rem; }
 .actions { align-items: center; margin-top: 1.55rem; }
 .button {
