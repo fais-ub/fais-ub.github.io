@@ -1,0 +1,10 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="wrap masthead" id="top">
+  {% include site-wordmark.html href=include.wordmark_href %}
+  <nav aria-label="Main navigation">
+    <a href="{{ '/#research' | relative_url }}">Research</a>
+    <a href="{{ '/#teaching' | relative_url }}">Teaching</a>
+    <a href="{{ '/#contact' | relative_url }}">Contact</a>
+    <a class="lab-notes-link" href="{{ '/blog/' | relative_url }}"{% if include.section == 'archive' %} aria-current="page"{% elsif include.section == 'article' %} aria-current="true"{% endif %}>Lab Notes</a>
+  </nav>
+</header>

@@ -11,7 +11,7 @@
   <title>{{ site.title | escape }} | Fais Al Huda</title>
   <link rel="canonical" href="https://fais-ub.github.io/">
   <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="16x16 32x32 48x48">
-  <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}?v=lab-mark">
+  {% include site-styles.html %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,16 +36,7 @@
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="wrap masthead" id="top">
-    {% include site-wordmark.html href="#top" %}
-    <nav aria-label="Main navigation">
-      <a href="#research">Research</a>
-      <a href="#teaching">Teaching</a>
-      <a href="blog/">Lab Notes</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+  {% include site-header.html wordmark_href="#top" %}
 
   <main class="wrap" id="main" tabindex="-1">
     <section class="hero site-hero" aria-labelledby="site-title">

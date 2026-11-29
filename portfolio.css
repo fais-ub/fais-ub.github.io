@@ -2,14 +2,20 @@
   color-scheme: light;
   --paper: #fcf8ef;
   --panel: #f2e9da;
+  --panel-hover: #ebddc9;
   --ink: #142335;
   --muted: #50535a;
-  --accent: #853b27;
-  --rust: #843a27;
+  --accent: #843a27;
   --peach: #ffc5a8;
   --rule: #d2c4b0;
+  --control-border: #947f6c;
+  --on-dark-muted: #ece0d1;
+  --dark-panel: #20354a;
+  --dark-rule: #637489;
+  --accent-rule: #be785f;
   --serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --sans: Inter, system-ui, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -64,21 +70,24 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
   height: 2rem;
 }
 .masthead nav, .actions, .profile-links, .contact-links { display: flex; flex-wrap: wrap; gap: 0.7rem 1.75rem; }
-.masthead nav a { padding-block: 0.35rem; font-size: 0.95rem; font-weight: 650; text-decoration: none; }
+.masthead nav { justify-content: flex-end; }
+.masthead nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.95rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .masthead nav a:hover, .masthead nav a[aria-current] { text-decoration: underline; }
-.masthead nav a[aria-current] { color: var(--accent); }
+.masthead nav .lab-notes-link { color: var(--accent); }
 
+.hero, .lab-hero {
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 5px solid var(--accent);
+}
+.hero a:focus-visible, .lab-hero a:focus-visible { outline-color: var(--peach); }
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: end;
   gap: clamp(2rem, 5vw, 5rem);
   padding: clamp(2rem, 5vw, 4.75rem);
-  background: var(--ink);
-  color: var(--paper);
-  border-top: 5px solid var(--rust);
 }
-.hero a:focus-visible { outline-color: var(--peach); }
 .hero .label { color: var(--peach); }
 .label {
   color: var(--accent);
@@ -107,7 +116,7 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
   font-weight: 600;
   line-height: 1.35;
 }
-.intro { max-width: 45ch; color: #ece0d1; font-size: 1.08rem; }
+.intro { max-width: 45ch; color: var(--on-dark-muted); font-size: 1.08rem; }
 .actions { align-items: center; margin-top: 1.55rem; }
 .button {
   padding: 0.65rem 1rem;
@@ -120,10 +129,10 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 .hero .text-link { color: var(--paper); font-weight: 650; }
 .hero .text-link:hover { color: var(--peach); }
 .feature {
-  background: var(--rust);
+  background: var(--accent);
   padding: clamp(1.25rem, 3.3vw, 2.65rem);
 }
-.feature .label { padding-bottom: 0.85rem; border-bottom: 1px solid #be785f; }
+.feature .label { padding-bottom: 0.85rem; border-bottom: 1px solid var(--accent-rule); }
 .feature h2 {
   margin-block: 1.2rem 0.9rem;
   font-size: clamp(2.25rem, 4vw, 3.7rem);
@@ -139,7 +148,7 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 .publications, .profile-links, .contact-links { list-style: none; padding: 0; }
 .profile-links { color: var(--accent); gap: 0.55rem 1.4rem; font-weight: 650; }
 .publication-group + .publication-group { margin-top: 2rem; }
-.publication-group > .label { padding: 0.6rem 0.9rem; background: var(--panel); border-left: 3px solid var(--rust); }
+.publication-group > .label { padding: 0.6rem 0.9rem; background: var(--panel); border-left: 3px solid var(--accent); }
 .publications li {
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
@@ -149,14 +158,14 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 }
 .publications time { color: var(--accent); font: 1.5rem/1.12 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
 .publications h4 { max-width: 68ch; font-size: 1.08rem; font-weight: 650; line-height: 1.45; }
-.publications h4 a { text-decoration-color: #a99680; }
+.publications h4 a { text-decoration-color: var(--control-border); }
 .publications h4 a:hover { text-decoration-color: currentColor; }
 .publications p { margin-top: 0.25rem; color: var(--muted); }
 .venue { font-size: 0.9rem; }
 .venue a { color: var(--accent); font-weight: 650; }
 
 .courses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 2rem; }
-.courses > div { border-top: 2px solid var(--rust); padding-top: 0.8rem; }
+.courses > div { border-top: 2px solid var(--accent); padding-top: 0.8rem; }
 .courses dt { font: 1.55rem/1.15 var(--serif); letter-spacing: -0.025em; }
 .courses dd { margin-top: 0.55rem; color: var(--muted); }
 .contact-links { gap: 0.65rem 1.75rem; }
@@ -174,7 +183,7 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 .blog-hero .intro { max-width: 57ch; }
 .byline { margin-top: 1.25rem; color: var(--peach); font-weight: 650; }
 .blog-list { display: grid; gap: 1rem; list-style: none; padding: clamp(2rem, 5vw, 4rem) 0; }
-.post-summary { border-left: 3px solid var(--rust); padding: clamp(1rem, 3vw, 2rem); background: var(--panel); }
+.post-summary { border-left: 3px solid var(--accent); padding: clamp(1rem, 3vw, 2rem); background: var(--panel); }
 .post-summary h2 { max-width: 24ch; font-size: clamp(1.85rem, 4vw, 3.5rem); letter-spacing: -0.035em; }
 .post-summary p { max-width: 65ch; margin-top: 0.75rem; color: var(--muted); }
 .article-copy {
@@ -189,12 +198,12 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 .article-copy h2 { margin: 1.35em 0 0.45em; font-size: clamp(1.75rem, 3.5vw, 2.6rem); letter-spacing: -0.035em; }
 .article-copy pre {
   margin: 1rem 0;
-  border-left: 3px solid var(--rust);
+  border-left: 3px solid var(--accent);
   padding: 1rem;
   overflow-x: auto;
   background: var(--ink);
   color: var(--paper);
-  font: 0.875rem/1.55 ui-monospace, Consolas, monospace;
+  font: 0.875rem/1.55 var(--mono);
   tab-size: 4;
 }
 .article-copy pre code { font: inherit; }
@@ -222,7 +231,8 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 
 @media (max-width: 29rem) {
   .masthead { align-items: flex-start; flex-direction: column; gap: 0.4rem; }
-  .masthead nav { gap: 0.4rem 1.1rem; }
+  .masthead nav { width: 100%; justify-content: space-between; gap: 0.25rem 0.5rem; }
+  .masthead nav a { font-size: 0.9rem; }
   .article-copy table { font-size: 0.875rem; overflow-wrap: anywhere; }
   .article-copy th, .article-copy td { padding-inline: 0.25rem; }
 }
