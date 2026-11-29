@@ -10,7 +10,8 @@
   <meta property="og:site_name" content="{{ site.title | escape }}">
   <title>{{ site.title | escape }} | Fais Al Huda</title>
   <link rel="canonical" href="https://fais-ub.github.io/">
-  <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}?v=lab-in-progress">
+  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="16x16 32x32 48x48">
+  <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}?v=lab-mark">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -37,7 +38,7 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="wrap masthead" id="top">
-    <a class="wordmark" href="#top">{{ site.title | escape }}</a>
+    {% include site-wordmark.html href="#top" %}
     <nav aria-label="Main navigation">
       <a href="#research">Research</a>
       <a href="#teaching">Teaching</a>

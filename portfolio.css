@@ -49,7 +49,20 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
   gap: 1rem 2rem;
 }
 .masthead { padding-block: 1.05rem; }
-.wordmark { font-size: 1.55rem; text-decoration: none; letter-spacing: -0.045em; }
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.55rem;
+  text-decoration: none;
+  letter-spacing: -0.045em;
+}
+.wordmark img {
+  display: block;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+}
 .masthead nav, .actions, .profile-links, .contact-links { display: flex; flex-wrap: wrap; gap: 0.7rem 1.75rem; }
 .masthead nav a { padding-block: 0.35rem; font-size: 0.95rem; font-weight: 650; text-decoration: none; }
 .masthead nav a:hover, .masthead nav a[aria-current] { text-decoration: underline; }
