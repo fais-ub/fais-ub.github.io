@@ -104,19 +104,19 @@ h1 {
 h1 span { display: block; color: var(--peach); font-style: italic; }
 .site-hero {
   align-items: center;
-  gap: clamp(1.4rem, 4vw, 4rem);
-  padding: clamp(1.25rem, 4.4vw, 3.75rem);
+  gap: clamp(1.1rem, 3.5vw, 3.5rem);
+  padding: clamp(1.125rem, 3.9vw, 3.4rem);
 }
 .site-hero h1 {
-  max-width: 19ch;
-  margin-block: 0.7rem 1rem;
-  font-size: clamp(2.3rem, 4.8vw, 4.25rem);
-  line-height: 1.02;
+  max-width: 21ch;
+  margin-block: 0.55rem 0.8rem;
+  font-size: clamp(2.1rem, 4.4vw, 3.9rem);
+  line-height: 1.05;
   letter-spacing: -0.05em;
   text-wrap: balance;
 }
 .intro { max-width: 45ch; color: var(--on-dark-muted); font-size: 1.08rem; }
-.actions { align-items: center; margin-top: 1.55rem; }
+.actions { align-items: center; gap: 0.6rem 1.25rem; margin-top: 1.15rem; }
 .button {
   padding: 0.65rem 1rem;
   background: var(--paper);
@@ -129,16 +129,16 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 .hero .text-link:hover { color: var(--peach); }
 .feature {
   background: var(--accent);
-  padding: clamp(1.25rem, 3.3vw, 2.65rem);
+  padding: clamp(1.1rem, 2.9vw, 2.35rem);
 }
-.feature .label { padding-bottom: 0.85rem; border-bottom: 1px solid var(--accent-rule); }
+.feature .label { padding-bottom: 0.65rem; border-bottom: 1px solid var(--accent-rule); }
 .feature h2 {
-  margin-block: 0.9rem 0.65rem;
+  margin-block: 0.75rem 0.55rem;
   font-size: clamp(1.9rem, 3vw, 3rem);
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
-.feature p:not(.label) { color: var(--paper); margin-bottom: 1.25rem; }
+.feature p:not(.label) { color: var(--paper); margin-bottom: 0.9rem; }
 
 .section { padding-block: clamp(2.4rem, 5vw, 4.25rem); }
 .section + .section { border-top: 1px solid var(--rule); }
@@ -222,6 +222,8 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 @media (max-width: 36rem) {
   .wrap { width: calc(100% - 2rem); }
   .hero { padding: clamp(1.15rem, 5.6vw, 2rem); }
+  .site-hero { gap: 1rem; padding: clamp(1rem, 4.6vw, 1.5rem); }
+  .site-hero .intro { font-size: 1rem; line-height: 1.55; }
   h1 { font-size: clamp(3.3rem, 14vw, 5.5rem); }
   .publications li { grid-template-columns: 2.85rem minmax(0, 1fr); }
   .publications time { font-size: 1.25rem; }
