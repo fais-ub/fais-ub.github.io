@@ -1,13 +1,14 @@
 ---
 permalink: /blog/
+description: "Lab notes on computer vision, Android development, and research methods for students and developers."
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Lab notes on computer vision, Android development, and research methods for students and developers.">
-  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <meta name="description" content="{{ page.description | escape }}">
+  {% include share-preview.html title="Lab Notes" description=page.description %}
   <title>Lab Notes | {{ site.title | escape }}</title>
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="16x16 32x32 48x48">
