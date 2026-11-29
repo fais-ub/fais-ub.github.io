@@ -10,7 +10,8 @@
   <meta property="og:site_name" content="{{ site.title | escape }}">
   <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
   <link rel="canonical" href="{{ canonical | escape }}">
-  <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}">
+  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="16x16 32x32 48x48">
+  <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}?v=lab-mark">
   <link rel="stylesheet" href="{{ '/blog/lab.css' | relative_url }}">
   <script type="application/ld+json">
   {
@@ -33,7 +34,7 @@
 <body class="lab">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="wrap masthead" id="top">
-    <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
+    {% include site-wordmark.html %}
     <nav aria-label="Main navigation">
       <a href="{{ '/#research' | relative_url }}">Research</a>
       <a href="{{ '/#teaching' | relative_url }}">Teaching</a>
