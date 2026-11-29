@@ -102,19 +102,18 @@ h1 {
   letter-spacing: -0.075em;
 }
 h1 span { display: block; color: var(--peach); font-style: italic; }
-.site-hero h1 {
-  max-width: 9ch;
-  margin-bottom: 1.15rem;
-  font-size: clamp(3.15rem, 8.6vw, 8rem);
-  line-height: 0.95;
+.site-hero {
+  align-items: center;
+  gap: clamp(1.4rem, 4vw, 4rem);
+  padding: clamp(1.25rem, 4.4vw, 3.75rem);
 }
-.site-tagline {
-  max-width: 32ch;
-  margin-bottom: 0.85rem;
-  color: var(--peach);
-  font-size: clamp(1.15rem, 2vw, 1.55rem);
-  font-weight: 600;
-  line-height: 1.35;
+.site-hero h1 {
+  max-width: 19ch;
+  margin-block: 0.7rem 1rem;
+  font-size: clamp(2.3rem, 4.8vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
 }
 .intro { max-width: 45ch; color: var(--on-dark-muted); font-size: 1.08rem; }
 .actions { align-items: center; margin-top: 1.55rem; }
@@ -134,8 +133,8 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 }
 .feature .label { padding-bottom: 0.85rem; border-bottom: 1px solid var(--accent-rule); }
 .feature h2 {
-  margin-block: 1.2rem 0.9rem;
-  font-size: clamp(2.25rem, 4vw, 3.7rem);
+  margin-block: 0.9rem 0.65rem;
+  font-size: clamp(1.9rem, 3vw, 3rem);
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
@@ -218,7 +217,6 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 
 @media (max-width: 52rem) {
   .hero, .courses { grid-template-columns: minmax(0, 1fr); }
-  .feature { max-width: 34rem; }
 }
 
 @media (max-width: 36rem) {
