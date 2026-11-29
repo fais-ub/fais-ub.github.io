@@ -12,21 +12,11 @@ description: "Lab notes on computer vision, Android development, and research me
   <title>Lab Notes | {{ site.title | escape }}</title>
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="16x16 32x32 48x48">
-  <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}?v=lab-mark">
-  <link rel="stylesheet" href="lab.css?v=archive-thumbnails">
+  {% include site-styles.html lab=true %}
   <script src="archive.js" defer></script>
 </head>
 <body class="lab">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="wrap masthead" id="top">
-    {% include site-wordmark.html %}
-    <nav aria-label="Main navigation">
-      <a href="../#research">Research</a>
-      <a href="../#teaching">Teaching</a>
-      <a href="./" aria-current="page">Lab Notes</a>
-      <a href="../#contact">Contact</a>
-    </nav>
-  </header>
+  {% include site-header.html section="archive" %}
 
   <main class="wrap" id="main" tabindex="-1">
     <header class="lab-hero">
@@ -34,7 +24,7 @@ description: "Lab notes on computer vision, Android development, and research me
         <h1>Lab Notes<span>.</span></h1>
         <p>Build vision models, test them on real phones, and make sense of the results.</p>
         <nav class="lab-jumps" aria-label="Blog navigation">
-          <a href="#archive">Browse articles</a>
+          <a class="button" href="#archive">Browse articles</a>
           <a href="#android-series">Android series</a>
         </nav>
       </div>

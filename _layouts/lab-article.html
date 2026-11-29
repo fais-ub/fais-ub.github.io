@@ -12,8 +12,7 @@
   <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
   <link rel="canonical" href="{{ canonical | escape }}">
   <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="16x16 32x32 48x48">
-  <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}?v=lab-mark">
-  <link rel="stylesheet" href="{{ '/blog/lab.css' | relative_url }}">
+  {% include site-styles.html lab=true %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -33,16 +32,7 @@
   </script>
 </head>
 <body class="lab">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="wrap masthead" id="top">
-    {% include site-wordmark.html %}
-    <nav aria-label="Main navigation">
-      <a href="{{ '/#research' | relative_url }}">Research</a>
-      <a href="{{ '/#teaching' | relative_url }}">Teaching</a>
-      <a href="{{ '/blog/' | relative_url }}" aria-current="true">Lab Notes</a>
-      <a href="{{ '/#contact' | relative_url }}">Contact</a>
-    </nav>
-  </header>
+  {% include site-header.html section="article" %}
 
   {% assign category = site.data.lab_categories[page.lab_category] %}
   {% if page.android_series_order %}
