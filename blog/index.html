@@ -103,7 +103,9 @@ description: "Lab notes on computer vision, Android development, and research me
           <li data-category="{{ post.lab_category | escape }}">
             <article class="archive-entry">
               {% if post.share_image %}
-              <img class="archive-thumbnail" src="{{ post.share_image | relative_url | escape }}" alt="" width="1200" height="630" loading="lazy" decoding="async">
+              <a href="{{ post.url | relative_url }}" aria-label="Read {{ post.title | escape }}" tabindex="-1">
+                <img class="archive-thumbnail" src="{{ post.share_image | relative_url | escape }}" alt="" width="1200" height="630" loading="lazy" decoding="async">
+              </a>
               {% endif %}
               <div class="archive-entry-copy">
                 <p class="lab-label">{{ site.data.lab_categories[post.lab_category] | escape }}</p>
