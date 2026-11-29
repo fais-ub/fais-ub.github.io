@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {%- assign description = page.description | default: page.summary -%}
+  {%- assign share_summary = page.summary | default: description -%}
   {%- assign canonical = page.url | absolute_url -%}
   {% capture json_lt %}\u003c{% endcapture %}
   <meta name="description" content="{{ description | escape }}">
-  <meta property="og:site_name" content="{{ site.title | escape }}">
+  {% include share-preview.html type="article" title=page.title description=share_summary image=page.share_image image_alt=page.share_image_alt %}
   <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
   <link rel="canonical" href="{{ canonical | escape }}">
   <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="16x16 32x32 48x48">

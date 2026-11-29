@@ -2,6 +2,8 @@
 title: "How to Run a LiteRT Model with CameraX on Android"
 date: 2026-11-28 19:40:00 +0700
 summary: "Build a live image classifier in Kotlin, convert CameraX frames to LiteRT tensors, and measure how quickly predictions reach the screen."
+share_image: "/blog/images/share/running-litert-with-camerax.png"
+share_image_alt: "Lab Notes card showing a camera preview from the Android emulator and the CameraX-to-LiteRT inference path."
 lab_category: android-edge-ai
 tags: ["CameraX", "Kotlin", "LiteRT"]
 android_series_order: 3
