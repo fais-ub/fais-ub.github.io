@@ -1,17 +1,21 @@
+---
+---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="google-site-verification" content="a-NCHQn-p13T8LpYMqgZdiNZXy1ZgXlK1hJ-ZSpnBrs" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Fais Al Huda teaches Informatics at Universitas Brawijaya and researches computer vision and mobile computing.">
-  <title>Fais Al Huda | Informatics Lecturer at Universitas Brawijaya</title>
+  <meta name="description" content="{{ site.tagline | escape }} by Fais Al Huda, Informatics lecturer at Universitas Brawijaya.">
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <title>{{ site.title | escape }} | Fais Al Huda</title>
   <link rel="canonical" href="https://fais-ub.github.io/">
   <link rel="stylesheet" href="portfolio.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
+    "name": {{ site.title | jsonify }},
     "url": "https://fais-ub.github.io/",
     "inLanguage": "en",
     "mainEntity": {
@@ -33,20 +37,21 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="wrap masthead" id="top">
-    <a class="wordmark" href="#top">Fais Al Huda</a>
+    <a class="wordmark" href="#top">{{ site.title | escape }}</a>
     <nav aria-label="Main navigation">
       <a href="#research">Research</a>
       <a href="#teaching">Teaching</a>
-      <a href="blog/">Blog</a>
+      <a href="blog/">Lab Notes</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
 
   <main class="wrap" id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="name">
+    <section class="hero site-hero" aria-labelledby="site-title">
       <div>
-        <p class="label">Informatics · Universitas Brawijaya</p>
-        <h1 id="name">Fais <span>Al Huda</span></h1>
+        <p class="label" id="name">Fais Al Huda · Universitas Brawijaya</p>
+        <h1 id="site-title">{{ site.title | escape }}</h1>
+        <p class="site-tagline">{{ site.tagline | escape }}</p>
         <p class="intro">I teach Informatics at Universitas Brawijaya in Indonesia. My work spans computer vision and mobile computing, with recent research on uncertainty in mobile deep learning for coffee leaf disease detection.</p>
         <div class="actions">
           <a class="button" href="#research">Explore research</a>

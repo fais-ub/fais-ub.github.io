@@ -7,7 +7,8 @@ permalink: /blog/
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Lab notes on computer vision, Android development, and research methods for students and developers.">
-  <title>Lab Notes | Fais Al Huda</title>
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <title>Lab Notes | {{ site.title | escape }}</title>
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <link rel="stylesheet" href="../portfolio.css">
   <link rel="stylesheet" href="lab.css">
@@ -16,11 +17,11 @@ permalink: /blog/
 <body class="lab">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="wrap masthead" id="top">
-    <a class="wordmark" href="../">Fais Al Huda</a>
+    <a class="wordmark" href="../">{{ site.title | escape }}</a>
     <nav aria-label="Main navigation">
       <a href="../#research">Research</a>
       <a href="../#teaching">Teaching</a>
-      <a href="./" aria-current="page">Blog</a>
+      <a href="./" aria-current="page">Lab Notes</a>
       <a href="../#contact">Contact</a>
     </nav>
   </header>

@@ -7,7 +7,8 @@
   {%- assign canonical = page.url | absolute_url -%}
   {% capture json_lt %}\u003c{% endcapture %}
   <meta name="description" content="{{ description | escape }}">
-  <title>{{ page.title | escape }} | Fais Al Huda</title>
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
   <link rel="canonical" href="{{ canonical | escape }}">
   <link rel="stylesheet" href="{{ '/portfolio.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/blog/lab.css' | relative_url }}">
@@ -32,11 +33,11 @@
 <body class="lab">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="wrap masthead" id="top">
-    <a class="wordmark" href="{{ '/' | relative_url }}">Fais Al Huda</a>
+    <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
     <nav aria-label="Main navigation">
       <a href="{{ '/#research' | relative_url }}">Research</a>
       <a href="{{ '/#teaching' | relative_url }}">Teaching</a>
-      <a href="{{ '/blog/' | relative_url }}" aria-current="true">Blog</a>
+      <a href="{{ '/blog/' | relative_url }}" aria-current="true">Lab Notes</a>
       <a href="{{ '/#contact' | relative_url }}">Contact</a>
     </nav>
   </header>

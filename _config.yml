@@ -1,6 +1,8 @@
 url: "https://fais-ub.github.io"
 baseurl: ""
 timezone: Asia/Jakarta
+title: "Lab in Progress"
+tagline: "Experiments in computer vision, Android, and applied AI"
 
 defaults:
   - scope:
