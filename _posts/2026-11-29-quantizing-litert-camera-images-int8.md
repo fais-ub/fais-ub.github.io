@@ -20,7 +20,7 @@ This guide takes the live classifier from [Part 3]({{ '/blog/running-litert-with
 
 Extract the ZIP and open the `camerax-litert-float32-int8` folder in Android Studio. Use JDK 21 and Android SDK Platform 36. To build from a terminal with `ANDROID_HOME` set, run `./gradlew :app:assembleDebug` (Windows PowerShell: `.\gradlew.bat :app:assembleDebug`). The first build downloads Gradle and the Android dependencies.
 
-The project starts in INT8 mode. To run float32, set `USE_INT8 = false` in `LiveClassifierActivity.kt`, then rebuild and reinstall. Both models are ready to use from the included assets. The bundled INT8 model comes from the synthetic conversion check below. Use representative camera images when calibrating for real use.
+The app starts in **INT8** mode. Tap **float32** or **INT8** in the **Model** control below the preview to switch in the running app. The result bar names the model that produced the prediction. Wait for the first new result after each switch. Both models are ready to use from the included assets. The bundled INT8 model comes from the synthetic conversion check below. Use representative camera images when calibrating for real use.
 
 ### Reproduce the conversion from Part 3
 
@@ -134,15 +134,18 @@ Run `python export_int8.py`. The JSON is a sidecar file generated from the actua
 
 ### Convert the input and decode the output in Kotlin
 
-Keep the CameraX analyzer, crop, rotation, resizing, and normalization from Part 3. The following changes go in `LiveClassifierActivity.kt`. A file-level switch lets you build the same app for either model without changing the camera path. Keep the existing `noCompress += "tflite"` packaging rule.
+The downloadable project's `LiveClassifierActivity.kt` keeps the CameraX analyzer, crop, rotation, resizing, and normalization from Part 3. The Model control changes which asset the worker opens. Both assets use the existing `noCompress += "tflite"` packaging rule.
 
-Add these imports and declarations at file scope, alongside the existing imports and constants. The supported signed INT8 range is applied before narrowing to `Byte`, which would otherwise wrap. [LiteRT Kotlin TensorBuffer API](https://developers.google.com/edge/api/litert/kotlin/com/google/ai/edge/litert/TensorBuffer)
+The activity uses these declarations at file scope. The supported signed INT8 range is applied before narrowing to `Byte`, which would otherwise wrap. [LiteRT Kotlin TensorBuffer API](https://developers.google.com/edge/api/litert/kotlin/com/google/ai/edge/litert/TensorBuffer)
 
 ```kotlin
 import kotlin.math.roundToInt
 import org.json.JSONObject
 
-private const val USE_INT8 = true
+private enum class ModelMode(val label: String, val assetName: String) {
+    FLOAT32("float32", "model.tflite"),
+    INT8("INT8", "model-int8.tflite"),
+}
 
 private data class Quantization(val scale: Double, val zeroPoint: Int) {
     init {
@@ -162,7 +165,7 @@ private fun JSONObject.quantization(name: String): Quantization {
 }
 ```
 
-Add these fields next to the existing model and buffer fields in the activity. The analyzer worker owns them.
+The analyzer worker owns the quantization parameters and reuses the input byte array across frames.
 
 ```kotlin
 private var inputQuant: Quantization? = null
@@ -170,25 +173,34 @@ private var outputQuant: Quantization? = null
 private val quantizedPixels = ByteArray(SIZE * SIZE * 3)
 ```
 
-In the analyzer, choose the asset name when calling `CompiledModel.create`. Inside its existing `.also { … }` initializer, after allocating the buffers and confirming there is one input and one output, read the metadata once when running INT8. Keep the original label loading and preprocessor setup.
+When the reader picks a model, the UI records a new selection. The analyzer snapshots it at the start of a frame. If the loaded model differs, the same worker releases its buffers and compiles the newly selected asset. `releaseModel()` also clears the old quantization parameters. The camera stays bound during the switch. The UI checks that each result belongs to the current selection before displaying it, so a frame already in flight cannot overwrite the new selection's status.
 
 ```kotlin
-// Pass this in place of "model.tflite" in CompiledModel.create:
-if (USE_INT8) "model-int8.tflite" else "model.tflite"
+private fun modelFor(mode: ModelMode): CompiledModel {
+    if (loadedMode == mode) return checkNotNull(model)
 
-// Add this in the existing .also { ... } initialization block:
-if (USE_INT8) {
-    val json = assets.open("model-int8.json").bufferedReader().use { it.readText() }
-    val metadata = JSONObject(json)
-    inputQuant = metadata.quantization("input")
-    outputQuant = metadata.quantization("output")
+    releaseModel()
+    val engine = CompiledModel.create(assets, mode.assetName, CompiledModel.Options(Accelerator.CPU))
+    model = engine
+    inputs = engine.createInputBuffers()
+    outputs = engine.createOutputBuffers()
+    check(inputs.size == 1 && outputs.size == 1)
+    if (mode == ModelMode.INT8) {
+        val json = assets.open("model-int8.json").bufferedReader().use { it.readText() }
+        val metadata = JSONObject(json)
+        inputQuant = metadata.quantization("input")
+        outputQuant = metadata.quantization("output")
+    }
+    loadedMode = mode
+    Log.i("CameraLiteRT", "Loaded ${mode.label} from ${mode.assetName}")
+    return engine
 }
 ```
 
-Replace the existing input write, timing, and output read in `analyze` with the following. The rest of the method can keep using `scores`, `runStart`, and `runEnd` as before. The input byte array is reused across frames. LiteRT returns a new output array, and this example converts it to floats so the original UI can display a score.
+Once the selected model is ready, the analyzer writes that frame using its tensor type. LiteRT returns a new output array, and the INT8 path converts it to floats so the UI can display a score.
 
 ```kotlin
-val pixels = checkNotNull(preprocessor).fill(frame)
+val pixels = processor.fill(frame)
 val encoding = inputQuant
 if (encoding == null) {
     inputs.single().writeFloat(pixels)
@@ -286,16 +298,16 @@ Desktop scores help isolate model and preprocessing changes. For a device parity
 
 Using TensorFlow 2.20.0, a smoke test exported the INT8 model with 12 synthetic color-pattern images and ran both models on three separate synthetic inputs. The Part 3 float32 file was 13,983,292 bytes and the INT8 file was 4,011,952 bytes, a 71.3% reduction for these two files. The exported INT8 input used a scale of about `0.00784314` and zero point `−1`. Its output used a scale of `0.00390625` and zero point `−128`. These inputs and placeholder labels exercise the code path. Use labeled camera images to measure accuracy.
 
-The Kotlin changes also built and displayed a label and dequantized score over the rear-camera preview on an Android 16 x86-64 emulator using Virtual Scene. For device performance, follow the measurements below on a physical phone.
+The downloadable project built from a fresh ZIP extraction and ran on an Android 16 x86-64 emulator using Virtual Scene. On one installation, the app switched from INT8 to float32 and back to INT8. Both modes displayed a prediction, and the camera stayed active in the same app process. For device performance, follow the measurements below on a physical phone.
 
 <figure id="int8-emulator-result" style="width: 100%; max-width: 22rem; margin-inline: auto">
-  <img src="{{ '/blog/images/camerax-litert-int8-emulator.png' | relative_url }}" alt="A virtual living room in the CameraX preview. The LiteRT prediction bar reads home theater, 10.5%, with an inference time of 71.8 ms and an analyzer-to-UI time of 251.5 ms." width="1080" height="2400" style="max-width: 100%; height: auto" loading="lazy">
-  <figcaption>The INT8 MobileNetV2 build running on the Android 16 emulator. The CameraX preview shows the virtual rear-camera scene, and the bottom bar shows LiteRT’s top label, dequantized score, and timings for one frame.</figcaption>
+  <img src="{{ '/blog/images/camerax-litert-int8-emulator.png' | relative_url }}" alt="The CameraX preview shows a virtual room. The Model control offers float32 and INT8, with INT8 selected. The prediction bar shows home theater at 11.3%." width="1080" height="2400" style="max-width: 100%; height: auto" loading="lazy">
+  <figcaption>The Model control on the Android 16 emulator after switching back to INT8. The camera preview stays active, and the result bar names the model that produced the label, score, and timings for one frame.</figcaption>
 </figure>
 
 ### Measurements on a phone
 
-Use the [benchmark protocol in Part 2]({{ '/blog/benchmarking-litert-on-android/' | relative_url }}) as a starting point. On one physical phone, use the same LiteRT version, CPU configuration, camera resolution, and frame-processing code for both variants. Build once with each value of `USE_INT8`. Record the first prediction separately. For steady state, discard at least 10 warm-up frames, collect at least 100 measured samples per build, and repeat the runs in alternating order. Use the same stable scene for the live comparison or replay a fixed set of frames if you need paired inputs.
+Use the [benchmark protocol in Part 2]({{ '/blog/benchmarking-litert-on-android/' | relative_url }}) as a starting point. On one physical phone, use the same LiteRT version, CPU configuration, camera resolution, and frame-processing code for both variants. Use the Model control to select each variant on the same installation. Record the first prediction after each switch separately because the analyzer-to-UI time can include model loading. For steady state, discard at least 10 warm-up frames after each switch, collect at least 100 measured samples per mode, and alternate the order between runs. Use the same stable scene for the live comparison or replay a fixed set of frames if you need paired inputs.
 
 | Metric | How to compare |
 | --- | --- |
@@ -318,7 +330,7 @@ For an accelerator comparison, start with the CPU baseline and record the actual
 
 ## Try it yourself
 
-Export your INT8 model, run a few held-out images through both models, and check the label and score for one case where they disagree. Then switch the Android project to INT8 and run the virtual camera to verify the live data path. For production measurements, run both variants on a physical phone with the same scene and save the sample counts, median, and p95.
+Export your INT8 model, run a few held-out images through both models, and check the label and score for one case where they disagree. Then open the app with the virtual camera active and switch between both models with the Model control. For production measurements, run both variants on a physical phone with the same scene and save the sample counts, median, and p95.
 
 ## References
 
