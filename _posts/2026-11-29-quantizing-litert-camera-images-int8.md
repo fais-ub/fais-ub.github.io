@@ -14,7 +14,17 @@ This guide takes the live classifier from [Part 3]({{ '/blog/running-litert-with
 
 ## Setup
 
-Start with the [tested CameraX and LiteRT Android project]({{ '/blog/downloads/camerax-litert-android.zip' | relative_url }}). It uses CameraX 1.5.3, LiteRT 2.4.0, a CPU `CompiledModel`, and an ImageNet MobileNetV2 with a fixed `[1, 224, 224, 3]` input and `[1, 1000]` output. Keep its existing `model.tflite`, `labels.txt`, and Kotlin preprocessing as your float32 baseline. Run that app once before changing it.
+### Download the Android project
+
+[Download the complete float32 and INT8 CameraX project (ZIP, 16.4 MB)]({{ '/blog/downloads/camerax-litert-float32-int8.zip' | relative_url }}). It includes both MobileNetV2 models, the matching INT8 tensor parameters, all 1,000 ImageNet labels, the Kotlin sample, and the Gradle Wrapper.
+
+Extract the ZIP and open the `camerax-litert-float32-int8` folder in Android Studio. Use JDK 21 and Android SDK Platform 36. To build from a terminal with `ANDROID_HOME` set, run `./gradlew :app:assembleDebug` (Windows PowerShell: `.\gradlew.bat :app:assembleDebug`). The first build downloads Gradle and the Android dependencies.
+
+The project starts in INT8 mode. To run float32, set `USE_INT8 = false` in `LiveClassifierActivity.kt`, then rebuild and reinstall. Both models are ready to use from the included assets. The bundled INT8 model comes from the synthetic conversion check below. Use representative camera images when calibrating for real use.
+
+### Reproduce the conversion from Part 3
+
+To follow the manual setup, start with the [tested CameraX and LiteRT Android project from Part 3]({{ '/blog/downloads/camerax-litert-android.zip' | relative_url }}). It uses CameraX 1.5.3, LiteRT 2.4.0, a CPU `CompiledModel`, and an ImageNet MobileNetV2 with a fixed `[1, 224, 224, 3]` input and `[1, 1000]` output. Keep its existing `model.tflite`, `labels.txt`, and Kotlin preprocessing as your float32 baseline. Run that app once before changing it.
 
 For conversion and evaluation, use Python 3.11 in a virtual environment and install `tensorflow==2.20.0` and `Pillow`. The pretrained weights download on the first export. Put representative JPEG or PNG images directly in a `calibration/` folder at the Android project root. Use camera images that cover the lighting, colors, backgrounds, and framing the deployed app will see. Start with 100–500 images if available. For evaluation, set aside a different, labeled set before calibration. [Post-training quantization in LiteRT](https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_quantization)
 
