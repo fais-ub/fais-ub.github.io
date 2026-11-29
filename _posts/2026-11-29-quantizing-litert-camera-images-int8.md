@@ -22,6 +22,8 @@ Extract the ZIP and open the `camerax-litert-float32-int8` folder in Android Stu
 
 The app starts in **INT8** mode. Tap **float32** or **INT8** in the **Model** control below the preview to switch in the running app. The result bar names the model that produced the prediction. Wait for the first new result after each switch. Both models are ready to use from the included assets. The bundled INT8 model comes from the synthetic conversion check below. Use representative camera images when calibrating for real use.
 
+Tap **Run benchmark** while the camera is active to compare both models on the same frames. The app displays median and p95 inference latency in milliseconds for each model. The result stays visible when live predictions resume.
+
 ### Reproduce the conversion from Part 3
 
 To follow the manual setup, start with the [tested CameraX and LiteRT Android project from Part 3]({{ '/blog/downloads/camerax-litert-android.zip' | relative_url }}). It uses CameraX 1.5.3, LiteRT 2.4.0, a CPU `CompiledModel`, and an ImageNet MobileNetV2 with a fixed `[1, 224, 224, 3]` input and `[1, 1000]` output. Keep its existing `model.tflite`, `labels.txt`, and Kotlin preprocessing as your float32 baseline. Run that app once before changing it.
@@ -305,9 +307,22 @@ The downloadable project built from a fresh ZIP extraction and ran on an Android
   <figcaption>The Model control on the Android 16 emulator after switching back to INT8. The camera preview stays active, and the result bar names the model that produced the label, score, and timings for one frame.</figcaption>
 </figure>
 
+### Run the paired benchmark
+
+The download includes `PairedBenchmark.kt`. **Run benchmark** keeps the CameraX preview active and pauses live prediction updates. For every frame that reaches the analyzer during the run, the app crops, rotates, resizes, and normalizes it once. It writes those values to the float32 input tensor and encodes the same values using the INT8 input tensor's scale and zero point. This gives both models the same scene, crop, and orientation for every pair.
+
+The app alternates which model runs first on each frame, discards the first 10 pairs as warm-up, and records the next 60 pairs. Each model contributes one timing per pair. The timer surrounds the synchronous `CompiledModel.run()` call. Model loading, frame preprocessing, input quantization, tensor writes, output decoding, and UI updates are outside that interval. CameraX can still drop frames while the worker is busy, so 60 pairs means 60 analyzed frames, with two inference calls per frame.
+
+The median averages the two middle timings after sorting. With 60 timings per model, p95 is the 57th value in ascending order, using nearest rank. Wait for both rows to appear before recording a run. The previous live model resumes after the benchmark, and tapping the button again starts a fresh run.
+
+<figure id="paired-benchmark-result" style="width: 100%; max-width: 22rem; margin-inline: auto">
+  <img src="{{ '/blog/images/camerax-litert-paired-benchmark.png' | relative_url }}" alt="CameraX preview with the completed 60-frame benchmark below it. Float32 shows median 64.55 ms and p95 125.59 ms. INT8 shows median 63.47 ms and p95 169.63 ms." width="1080" height="2400" style="max-width: 100%; height: auto" loading="lazy">
+  <figcaption>One Android 16 emulator run with 60 measured frame pairs. The panel shows median and p95 inference latency for both models after live CameraX predictions have resumed.</figcaption>
+</figure>
+
 ### Measurements on a phone
 
-Use the [benchmark protocol in Part 2]({{ '/blog/benchmarking-litert-on-android/' | relative_url }}) as a starting point. On one physical phone, use the same LiteRT version, CPU configuration, camera resolution, and frame-processing code for both variants. Use the Model control to select each variant on the same installation. Record the first prediction after each switch separately because the analyzer-to-UI time can include model loading. For steady state, discard at least 10 warm-up frames after each switch, collect at least 100 measured samples per mode, and alternate the order between runs. Use the same stable scene for the live comparison or replay a fixed set of frames if you need paired inputs.
+Use the [benchmark protocol in Part 2]({{ '/blog/benchmarking-litert-on-android/' | relative_url }}) as a starting point. For inference latency, run the paired benchmark several times on one physical phone and record the median and p95 from each run. Keep the LiteRT version, CPU configuration, camera resolution, and scene fixed. For analyzer-to-UI latency, measure each model separately with the Model control and record the first prediction after switching separately, since it can include model loading. Use a stable scene or replay fixed inputs for an end-to-end comparison.
 
 | Metric | How to compare |
 | --- | --- |
@@ -330,7 +345,7 @@ For an accelerator comparison, start with the CPU baseline and record the actual
 
 ## Try it yourself
 
-Export your INT8 model, run a few held-out images through both models, and check the label and score for one case where they disagree. Then open the app with the virtual camera active and switch between both models with the Model control. For production measurements, run both variants on a physical phone with the same scene and save the sample counts, median, and p95.
+Export your INT8 model, run a few held-out images through both models, and check the label and score for one case where they disagree. Then open the app with the virtual camera active and tap **Run benchmark**. For production measurements, repeat on a physical phone and save the sample counts, median, and p95.
 
 ## References
 
