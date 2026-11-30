@@ -1,0 +1,72 @@
+{% assign benchmark = site.data.litert_paired_benchmark %}
+{% assign metrics = 'median_ms,p95_ms' | split: ',' %}
+{% assign metric_labels = 'Median,p95' | split: ',' %}
+<section class="benchmark-explorer" id="benchmark-explorer" aria-labelledby="benchmark-title">
+  <h2 id="benchmark-title">Benchmark Explorer</h2>
+  <p>Compare the inference latency of Float32 and INT8 MobileNetV2 on the same 60 analyzed CameraX frames from one Android 16 emulator run.</p>
+
+  <figure class="benchmark-figure">
+    <figcaption>Inference latency in milliseconds · lower is better</figcaption>
+    <div class="benchmark-plot" aria-hidden="true">
+      <div class="benchmark-axis">
+        <div class="benchmark-ticks">
+          {% for tick in benchmark.axis_ticks_ms %}
+          {% assign tick_position = tick | times: 100.0 | divided_by: benchmark.axis_max_ms %}
+          <span style="--tick-position: {{ tick_position }}%">{{ tick }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% for metric in metrics %}
+      {% assign label = metric_labels[forloop.index0] %}
+      <div class="benchmark-group" data-metric="{{ label }}">
+        <h3>{{ label }}</h3>
+        {% for model in benchmark.models %}
+        {% assign value = model[metric] %}
+        {% assign bar_width = value | times: 100.0 | divided_by: benchmark.axis_max_ms %}
+        <div class="benchmark-row" data-model="{{ model.label }}" data-ms="{{ value }}">
+          <span>{{ model.label }}</span>
+          <span class="benchmark-track"><span class="benchmark-bar benchmark-bar--{{ model.id }}" style="--bar-width: {{ bar_width }}%"></span></span>
+          <strong>{{ value }} ms</strong>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </figure>
+
+  <div class="benchmark-controls" hidden>
+    <label for="benchmark-budget">Latency budget</label>
+    <span class="benchmark-budget-value" aria-hidden="true"></span>
+    <input id="benchmark-budget" type="range" min="0" max="{{ benchmark.axis_max_ms }}" step="1" value="130" aria-describedby="benchmark-budget-help">
+    <p id="benchmark-budget-help">The dashed line marks your budget. Drag the slider or use the arrow keys to compare it with the recorded results.</p>
+    <ul class="benchmark-budget-results" aria-live="polite" aria-atomic="true">
+      <li data-budget-result="Median"></li>
+      <li data-budget-result="p95"></li>
+    </ul>
+  </div>
+
+  <table>
+    <caption>Recorded latency for 60 measured frames per model</caption>
+    <thead>
+      <tr><th scope="col">Model</th><th scope="col">Median (ms)</th><th scope="col">p95 (ms)</th></tr>
+    </thead>
+    <tbody>
+      {% for model in benchmark.models %}
+      <tr><th scope="row">{{ model.label }}</th><td>{{ model.median_ms }}</td><td>{{ model.p95_ms }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>What the results show</h3>
+  <ul>
+    <li><strong>Median:</strong> INT8 came in 1.08 ms lower, about 1.7% relative to Float32. The two typical timings were close in this run.</li>
+    <li><strong>p95:</strong> Float32 came in 44.04 ms lower. INT8’s p95 was about 35.1% higher relative to Float32, so the gap at the slower end of the sample was much larger.</li>
+  </ul>
+  <p>The median averages the 30th and 31st sorted timings. The nearest-rank p95 is the 57th sorted timing, so at least 57 of the 60 observations took no longer than that value. At a 130 ms budget, both medians fit and Float32 is the only model whose measured p95 fits.</p>
+
+  <h3>How to use this comparison</h3>
+  <p>The benchmark used LiteRT’s CPU <code>CompiledModel</code> with the CameraX preview active. It alternated model order and discarded 10 warm-up pairs. Timing covered the synchronous inference call. Camera preprocessing, INT8 input encoding, tensor writes, output decoding, and display updates were outside the timed interval.</p>
+  <p>The four numbers summarize one emulator run. They cannot establish a repeatable advantage, identify what caused the p95 gap, or tell you the exact fraction of frames that met an arbitrary budget. Each percentile was computed separately for each model, so the p95 difference does not describe a single matched frame. To choose a model for a latency target, repeat the test on the deployment phone and measure analyzer-to-UI latency alongside inference.</p>
+  <p><a href="#paired-benchmark-result">See the emulator screenshot</a> · <a href="{{ '/blog/downloads/camerax-litert-float32-int8.zip' | relative_url }}">Download the Android project</a></p>
+</section>
+<script src="{{ '/blog/benchmark-explorer.js' | relative_url }}" defer></script>
