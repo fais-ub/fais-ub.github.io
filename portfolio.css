@@ -140,6 +140,29 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
 }
 .feature p:not(.label) { color: var(--paper); margin-bottom: 0.9rem; }
 
+.benchmark-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "copy results" "link results";
+  align-items: center;
+  gap: 1rem clamp(1.5rem, 5vw, 4rem);
+  margin-top: clamp(1rem, 2.5vw, 1.75rem);
+  padding: clamp(1rem, 3.5vw, 2.15rem);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+}
+.benchmark-card-copy { grid-area: copy; }
+.benchmark-card h2 { font-size: clamp(1.95rem, 4vw, 3.1rem); letter-spacing: -0.045em; }
+.benchmark-card p { max-width: 52ch; margin-top: 0.55rem; color: var(--muted); line-height: 1.55; }
+.benchmark-card-results { grid-area: results; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.benchmark-card-results caption { padding-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; text-align: left; }
+.benchmark-card-results th, .benchmark-card-results td { padding: 0.35rem 0; border-bottom: 1px solid var(--rule); text-align: right; }
+.benchmark-card-results th:first-child { text-align: left; }
+.benchmark-card-results thead th { color: var(--accent); font-size: 0.9rem; }
+.benchmark-card .button { grid-area: link; justify-self: start; background: var(--ink); color: var(--paper); }
+.benchmark-card .button:hover { background: var(--accent); }
+
 .section { padding-block: clamp(2.4rem, 5vw, 4.25rem); }
 .section + .section { border-top: 1px solid var(--rule); }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 2rem; margin-bottom: 1.75rem; }
@@ -224,6 +247,7 @@ h1 span { display: block; color: var(--peach); font-style: italic; }
   .hero { padding: clamp(1.15rem, 5.6vw, 2rem); }
   .site-hero { gap: 1rem; padding: clamp(1rem, 4.6vw, 1.5rem); }
   .site-hero .intro { font-size: 1rem; line-height: 1.55; }
+  .benchmark-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "results" "link"; }
   h1 { font-size: clamp(3.3rem, 14vw, 5.5rem); }
   .publications li { grid-template-columns: 2.85rem minmax(0, 1fr); }
   .publications time { font-size: 1.25rem; }

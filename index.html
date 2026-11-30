@@ -57,6 +57,25 @@
       </article>
     </section>
 
+    <article class="benchmark-card" aria-labelledby="benchmark-card-title">
+      <div class="benchmark-card-copy">
+        <h2 id="benchmark-card-title">Benchmark Explorer</h2>
+        <p>INT8 had a slightly lower median. Float32 had a lower p95. Both models ran on the same 60 CameraX frames in an Android 16 emulator.</p>
+      </div>
+      <table class="benchmark-card-results">
+        <caption>Inference latency in milliseconds</caption>
+        <thead>
+          <tr><th scope="col">Model</th><th scope="col">Median</th><th scope="col">p95</th></tr>
+        </thead>
+        <tbody>
+          {% for model in site.data.litert_paired_benchmark.models %}
+          <tr><th scope="row">{{ model.label }}</th><td>{{ model.median_ms }}</td><td>{{ model.p95_ms }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <a class="button" href="{{ '/blog/quantizing-litert-camera-images-int8/#benchmark-explorer' | relative_url }}">Explore the interactive chart</a>
+    </article>
+
     <section class="section" id="research" aria-labelledby="research-title">
       <div class="section-heading">
         <h2 id="research-title">Research</h2>
