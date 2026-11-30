@@ -24,7 +24,7 @@ Extract the ZIP and open the `camerax-litert-float32-int8` folder in Android Stu
 
 The app starts in **INT8** mode. Tap **float32** or **INT8** in the **Model** control below the preview to switch in the running app. The result bar names the model that produced the prediction. Wait for the first new result after each switch. Both models are ready to use from the included assets. The bundled INT8 model comes from the synthetic conversion check below. Use representative camera images when calibrating for real use.
 
-Tap **Run benchmark** while the camera is active to compare both models on the same frames. The app displays median and p95 inference latency in milliseconds for each model. The result stays visible when live predictions resume.
+Tap **Run benchmark** while the camera is active to compare both models on the same frames. The app displays median and p95 inference latency in milliseconds for each model. The result stays visible when live predictions resume. Open the [Benchmark Explorer](#benchmark-explorer) to inspect the recorded emulator run.
 
 ### Reproduce the conversion from Part 3
 
@@ -321,6 +321,8 @@ The median averages the two middle timings after sorting. With 60 timings per mo
   <img src="{{ '/blog/images/camerax-litert-paired-benchmark.png' | relative_url }}" alt="CameraX preview with the completed 60-frame benchmark below it. Float32 shows median 64.55 ms and p95 125.59 ms. INT8 shows median 63.47 ms and p95 169.63 ms." width="1080" height="2400" style="max-width: 100%; height: auto" loading="lazy">
   <figcaption>One Android 16 emulator run with 60 measured frame pairs. The panel shows median and p95 inference latency for both models after live CameraX predictions have resumed.</figcaption>
 </figure>
+
+{% include benchmark-explorer.html %}
 
 ### Measurements on a phone
 
